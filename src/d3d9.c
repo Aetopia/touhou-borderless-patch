@@ -10,11 +10,14 @@ HRESULT WINAPI (*g_Reset)(PVOID, PVOID) = {};
 HRESULT WINAPI (*g_Present)(PVOID, PVOID, PVOID, HWND, PVOID) = {};
 HRESULT WINAPI (*g_CreateDevice)(PVOID, UINT, D3DDEVTYPE, HWND, DWORD, PVOID, PVOID) = {};
 
-HRESULT WINAPI Reset(PVOID this, D3DPRESENT_PARAMETERS *pp)
+HRESULT WINAPI Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
-    g_Windowed = pp->Windowed;
-
     D3DPRESENT_PARAMETERS rp = *pp;
+    D3DDEVICE_CREATION_PARAMETERS cp = {};
+
+    this->lpVtbl->GetCreationParameters(this, &cp);
+    SetWindowSubclass(cp.hFocusWindow, WndProc, 0, pp->Windowed);
+
     rp.Windowed = TRUE, rp.SwapEffect = D3DSWAPEFFECT_COPY;
     rp.BackBufferCount = rp.FullScreen_RefreshRateInHz = 0;
     rp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
@@ -47,7 +50,7 @@ HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND hwnd, DW
 {
     if (!IsWindow(g_Child))
     {
-        g_Windowed = pp->Windowed, g_WndProc = (PVOID)SetWindowLongW(hwnd, GWL_WNDPROC, (LONG)WndProc);
+        SetWindowSubclass(hwnd, WndProc, 0, pp->Windowed);
         g_Child = CreateWindowExW(0, L" ", NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd, NULL, NULL, NULL);
 
         LONG ws = WS_VISIBLE * IsWindowVisible(hwnd);
@@ -55,7 +58,7 @@ HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND hwnd, DW
         SetClassLongW(hwnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
 
         UINT wp = SWP_SHOWWINDOW | SWP_FRAMECHANGED;
-        wp |= g_Windowed * (SWP_NOMOVE | SWP_NOSIZE);
+        wp |= pp->Windowed * (SWP_NOMOVE | SWP_NOSIZE);
 
         SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, wp);
         SendMessageW(hwnd, WM_NCACTIVATE, FALSE, -1);

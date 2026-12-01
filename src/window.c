@@ -3,12 +3,11 @@
 #include <windef.h>
 #include <winuser.h>
 #include <winbase.h>
+#include <commctrl.h>
 
 HWND g_Child = {};
-BOOL g_Windowed = {};
-WNDPROC g_WndProc = {};
 
-LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
 {
     switch (uMsg)
     {
@@ -29,11 +28,11 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
     }
     case WM_NCACTIVATE: {
         wParam = hWnd == GetForegroundWindow(), lParam = 0;
-        CallWindowProcW(g_WndProc, hWnd, WM_ACTIVATEAPP, wParam, lParam);
+        DefSubclassProc(hWnd, WM_ACTIVATEAPP, wParam, lParam);
         break;
     }
     case WM_SETCURSOR: {
-        if (g_Windowed || hWnd != GetForegroundWindow())
+        if (dwRefData || hWnd != GetForegroundWindow())
             return DefWindowProcW(hWnd, uMsg, wParam, lParam);
         return SetCursor(NULL), TRUE;
     }
@@ -47,7 +46,7 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         }
         case GWL_STYLE: {
             ws->styleNew = (WS_VISIBLE & ws->styleNew) | WS_CLIPCHILDREN;
-            ws->styleNew |= g_Windowed ? WS_OVERLAPPEDWINDOW : WS_POPUP;
+            ws->styleNew |= dwRefData ? WS_OVERLAPPEDWINDOW : WS_POPUP;
             break;
         }
         }
@@ -82,7 +81,7 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         PWINDOWPOS wp = (PWINDOWPOS)lParam;
         MONITORINFO mi = {sizeof(MONITORINFO)};
 
-        if (g_Windowed || !(~wp->flags & (SWP_NOMOVE | SWP_NOSIZE)))
+        if (dwRefData || !(~wp->flags & (SWP_NOMOVE | SWP_NOSIZE)))
             return 0;
 
         RECT rc = {wp->x, wp->y, wp->x + wp->cx, wp->y + wp->cy};
@@ -99,5 +98,5 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
         return 0;
     }
     }
-    return CallWindowProcW(g_WndProc, hWnd, uMsg, wParam, lParam);
+    return DefSubclassProc(hWnd, uMsg, wParam, lParam);
 }
