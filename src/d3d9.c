@@ -72,8 +72,10 @@ HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND hwnd, DW
     {
         SetWindowSubclass(hwnd, WndProc, 0, pp->Windowed);
 
-        LONG ws = WS_VISIBLE * IsWindowVisible(hwnd);
-        SetWindowLongW(hwnd, GWL_EXSTYLE, 0), SetWindowLongW(hwnd, GWL_STYLE, ws);
+        SetWindowLongW(hwnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
+        SetWindowLongW(hwnd, GWL_STYLE, WS_VISIBLE * IsWindowVisible(hwnd));
+
+        SetClassLongW(hwnd, GCL_STYLE, CS_VREDRAW | CS_HREDRAW);
         SetClassLongW(hwnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
 
         UINT wp = SWP_SHOWWINDOW | SWP_FRAMECHANGED;
