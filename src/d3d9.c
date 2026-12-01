@@ -41,8 +41,28 @@ HRESULT WINAPI Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND hwnd, 
     D3DVIEWPORT9 vp = {};
     this->lpVtbl->GetViewport(this, &vp);
 
-    RECT rc = {vp.X, vp.Y, vp.X + vp.Width, vp.Y + vp.Height};
-    return g_Present(this, &rc, NULL, NULL, NULL);
+    D3DDEVICE_CREATION_PARAMETERS cp = {};
+    this->lpVtbl->GetCreationParameters(this, &cp);
+
+    RECT client = {};
+    GetClientRect(cp.hFocusWindow, &client);
+
+    INT width = client.right;
+    INT height = MulDiv(width, 3, 4);
+
+    if (height > client.bottom)
+    {
+        height = client.bottom;
+        width = MulDiv(height, 4, 3);
+    }
+
+    INT x = (client.right - width) / 2;
+    INT y = (client.bottom - height) / 2;
+
+    RECT front = {x, y, x + width, y + height};
+    RECT back = {vp.X, vp.Y, vp.X + vp.Width, vp.Y + vp.Height};
+
+    return g_Present(this, &back, &front, NULL, NULL);
 }
 
 HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND hwnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
