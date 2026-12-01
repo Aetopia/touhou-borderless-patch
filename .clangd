@@ -1,10 +1,13 @@
+Diagnostics:
+  Suppress: ['dll-attribute-on-redeclaration']
+
 CompileFlags:
   Add: 
     - '-Wall'
     - '-Werror'
-    - '-municode'
+
     - '-DINITGUID'
     - '-DWINVER=NTDDI_WIN10'
+
+    - '-municode'
     - '--target=i686-w64-windows-gnu'
-Diagnostics:
-  Suppress: ['dll-attribute-on-redeclaration']
