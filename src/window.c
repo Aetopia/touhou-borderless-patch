@@ -5,8 +5,6 @@
 #include <winbase.h>
 #include <commctrl.h>
 
-HWND g_Child = {};
-
 LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
 {
     switch (uMsg)
@@ -54,27 +52,7 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_
     }
     case WM_WINDOWPOSCHANGED: {
         if (WS_EX_TOPMOST & GetWindowLongW(hWnd, GWL_EXSTYLE))
-        {
             SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-            return 0;
-        }
-
-        RECT rc = {};
-        GetClientRect(hWnd, &rc);
-
-        INT cx = rc.right;
-        INT cy = MulDiv(cx, 3, 4);
-
-        if (cy > rc.bottom)
-        {
-            cy = rc.bottom;
-            cx = MulDiv(cy, 4, 3);
-        }
-
-        INT x = (rc.right - cx) / 2;
-        INT y = (rc.bottom - cy) / 2;
-
-        SetWindowPos(g_Child, HWND_TOP, x, y, cx, cy, 0);
         return 0;
     }
     case WM_WINDOWPOSCHANGING: {

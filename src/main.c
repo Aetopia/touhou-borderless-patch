@@ -44,14 +44,6 @@ BOOL WINAPI DllMain(HMODULE lib, DWORD rsn, PVOID pv)
         DisableThreadLibraryCalls(lib);
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
-        WNDCLASSW wc = {
-            .lpszClassName = L" ",
-            .lpfnWndProc = DefWindowProcW,
-            .hCursor = LoadCursorW(NULL, IDC_ARROW),
-            .hbrBackground = GetStockObject(BLACK_BRUSH),
-        };
-
-        RegisterClassW(&wc);
         DwmEnableMMCSS(TRUE);
 
         LPDIRECT3D9 dx9 = Direct3DCreate9(D3D_SDK_VERSION);
