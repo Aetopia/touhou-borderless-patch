@@ -78,10 +78,3 @@ HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND hwnd, DW
 
     return hr;
 }
-
-VOID D3D9_DllMain(VOID)
-{
-    LPDIRECT3D9 dx9 = Direct3DCreate9(D3D_SDK_VERSION);
-    g_CreateDevice = CreateDetour(dx9->lpVtbl->CreateDevice, CreateDevice);
-    dx9->lpVtbl->Release(dx9);
-}
