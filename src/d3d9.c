@@ -76,7 +76,7 @@ HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWO
     SetClassLongW(wnd, GCL_STYLE, CS_VREDRAW | CS_HREDRAW);
     SetClassLongW(wnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
 
-    UINT wp = SWP_SHOWWINDOW | SWP_FRAMECHANGED;
+    UINT wp = SWP_DRAWFRAME | SWP_SHOWWINDOW;
     wp |= pp->Windowed * (SWP_NOMOVE | SWP_NOSIZE);
 
     SetWindowPos(wnd, HWND_TOP, 0, 0, 0, 0, wp);

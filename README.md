@@ -29,13 +29,17 @@ https://github.com/user-attachments/assets/9d57d8a5-3f28-4521-9ebc-fdd175e5f498
 
 ### Tweaks
 
+> [!NOTE]
+> - The games are now [DPI aware](https://learn.microsoft.com/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows#dpi-awareness-mode) to avoid bitmap stretching.
+> - Desktop Window Manager now [opts in](https://learn.microsoft.com/windows/win32/direct3darticles/direct3d-9ex-improvements#summary-of-programming-recommendations-for-frame-synchronization) for MMCSS scheduling.
+
 #### For all Touhou games:
 
 > [!CAUTION]
 > Calls to [`Sleep()`](https://learn.microsoft.com/windows/win32/api/synchapi/nf-synchapi-sleep) are clamped to 0 ~ 1 ms.
 
 - The presentation rate is constrained to 60 Hz.
-- DirectInput no longer [blocks the Windows key](https://learn.microsoft.com/previous-versions/windows/desktop/ee417921(v=vs.85)).
+- DirectInput no longer [blocks](https://learn.microsoft.com/previous-versions/windows/desktop/ee417921(v=vs.85)) the Windows key.
 
 #### For Touhou 18 & later:
 
