@@ -5,18 +5,18 @@
 #include <winbase.h>
 #include <commctrl.h>
 
-LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
+LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, DWORD_PTR data)
 {
-    switch (uMsg)
+    switch (msg)
     {
     case WM_SIZE:
     case WM_PAINT:
     case WM_ERASEBKGND:
     case WM_ACTIVATEAPP: {
-        return DefWindowProcW(hWnd, uMsg, wParam, lParam);
+        return DefWindowProcW(wnd, msg, wpm, lpm);
     }
     case WM_SYSCOMMAND: {
-        switch (GET_SC_WPARAM(wParam))
+        switch (GET_SC_WPARAM(wpm))
         {
         case SC_KEYMENU:
         case SC_MOUSEMENU:
@@ -25,41 +25,41 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_
         break;
     }
     case WM_NCACTIVATE: {
-        wParam = hWnd == GetForegroundWindow(), lParam = 0;
-        DefSubclassProc(hWnd, WM_ACTIVATEAPP, wParam, lParam);
+        wpm = wnd == GetForegroundWindow(), lpm = 0;
+        DefSubclassProc(wnd, WM_ACTIVATEAPP, wpm, lpm);
         break;
     }
     case WM_SETCURSOR: {
-        if (dwRefData || hWnd != GetForegroundWindow())
-            return DefWindowProcW(hWnd, uMsg, wParam, lParam);
+        if (data || wnd != GetForegroundWindow())
+            return DefWindowProcW(wnd, msg, wpm, lpm);
         return SetCursor(NULL), TRUE;
     }
     case WM_STYLECHANGING: {
-        LPSTYLESTRUCT ws = (LPSTYLESTRUCT)lParam;
-        switch (wParam)
+        LPSTYLESTRUCT ws = (LPSTYLESTRUCT)lpm;
+        switch (wpm)
         {
         case GWL_EXSTYLE: {
             ws->styleNew = WS_EX_APPWINDOW;
             break;
         }
         case GWL_STYLE: {
-            ws->styleNew = (WS_VISIBLE & ws->styleNew) | WS_CLIPCHILDREN;
-            ws->styleNew |= dwRefData ? WS_OVERLAPPEDWINDOW : WS_POPUP;
+            ws->styleNew = WS_VISIBLE & ws->styleNew;
+            ws->styleNew |= data ? WS_TILEDWINDOW : WS_POPUP;
             break;
         }
         }
         return 0;
     }
     case WM_WINDOWPOSCHANGED: {
-        if (WS_EX_TOPMOST & GetWindowLongW(hWnd, GWL_EXSTYLE))
-            SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+        if (WS_EX_TOPMOST & GetWindowLongW(wnd, GWL_EXSTYLE))
+            SetWindowPos(wnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
         return 0;
     }
     case WM_WINDOWPOSCHANGING: {
-        PWINDOWPOS wp = (PWINDOWPOS)lParam;
-        MONITORINFO mi = {sizeof(MONITORINFO)};
+        MONITORINFO mi = {sizeof mi};
+        PWINDOWPOS wp = (PWINDOWPOS)lpm;
 
-        if (dwRefData || !(~wp->flags & (SWP_NOMOVE | SWP_NOSIZE)))
+        if (data || !(~wp->flags & (SWP_NOMOVE | SWP_NOSIZE)))
             return 0;
 
         RECT rc = {wp->x, wp->y, wp->x + wp->cx, wp->y + wp->cy};
@@ -76,5 +76,5 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_
         return 0;
     }
     }
-    return DefSubclassProc(hWnd, uMsg, wParam, lParam);
+    return DefSubclassProc(wnd, msg, wpm, lpm);
 }

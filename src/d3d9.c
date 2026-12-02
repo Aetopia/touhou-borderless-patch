@@ -25,7 +25,7 @@ HRESULT WINAPI Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
     return g_Reset(this, &rp);
 }
 
-HRESULT WINAPI Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND hwnd, PVOID rgn)
+HRESULT WINAPI Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND wnd, PVOID rgn)
 {
     static ULONG64 s_last = {};
 
@@ -44,55 +44,52 @@ HRESULT WINAPI Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND hwnd, 
     D3DDEVICE_CREATION_PARAMETERS cp = {};
     this->lpVtbl->GetCreationParameters(this, &cp);
 
-    RECT client = {};
-    GetClientRect(cp.hFocusWindow, &client);
+    RECT rc = {};
+    GetClientRect(cp.hFocusWindow, &rc);
 
-    INT width = client.right;
-    INT height = MulDiv(width, 3, 4);
+    INT w = rc.right;
+    INT h = MulDiv(w, 3, 4);
 
-    if (height > client.bottom)
+    if (h > rc.bottom)
     {
-        height = client.bottom;
-        width = MulDiv(height, 4, 3);
+        h = rc.bottom;
+        w = MulDiv(h, 4, 3);
     }
 
-    INT x = (client.right - width) / 2;
-    INT y = (client.bottom - height) / 2;
+    INT x = (rc.right - w) / 2;
+    INT y = (rc.bottom - h) / 2;
 
-    RECT front = {x, y, x + width, y + height};
-    RECT back = {vp.X, vp.Y, vp.X + vp.Width, vp.Y + vp.Height};
+    RECT fb = {x, y, x + w, y + h};
+    RECT bb = {vp.X, vp.Y, vp.X + vp.Width, vp.Y + vp.Height};
 
-    return g_Present(this, &back, &front, NULL, NULL);
+    return g_Present(this, &bb, &fb, NULL, NULL);
 }
 
-HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND hwnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
+HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
                             LPDIRECT3DDEVICE9 *dev)
 {
-    if (!SetWindowLongW(hwnd, GWL_USERDATA, TRUE))
-    {
-        SetWindowSubclass(hwnd, WndProc, 0, pp->Windowed);
+    SetWindowSubclass(wnd, WndProc, 0, pp->Windowed);
 
-        SetWindowLongW(hwnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
-        SetWindowLongW(hwnd, GWL_STYLE, WS_VISIBLE * IsWindowVisible(hwnd));
+    SetWindowLongW(wnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
+    SetWindowLongW(wnd, GWL_STYLE, WS_VISIBLE * IsWindowVisible(wnd));
 
-        SetClassLongW(hwnd, GCL_STYLE, CS_VREDRAW | CS_HREDRAW);
-        SetClassLongW(hwnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
+    SetClassLongW(wnd, GCL_STYLE, CS_VREDRAW | CS_HREDRAW);
+    SetClassLongW(wnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
 
-        UINT wp = SWP_SHOWWINDOW | SWP_FRAMECHANGED;
-        wp |= pp->Windowed * (SWP_NOMOVE | SWP_NOSIZE);
+    UINT wp = SWP_SHOWWINDOW | SWP_FRAMECHANGED;
+    wp |= pp->Windowed * (SWP_NOMOVE | SWP_NOSIZE);
 
-        SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, wp);
-        SendMessageW(hwnd, WM_NCACTIVATE, FALSE, -1);
+    SetWindowPos(wnd, HWND_TOP, 0, 0, 0, 0, wp);
+    SendMessageW(wnd, WM_NCACTIVATE, FALSE, -1);
 
-        RedrawWindow(hwnd, NULL, NULL, RDW_ERASE | RDW_ERASENOW | RDW_INVALIDATE);
-    }
+    RedrawWindow(wnd, NULL, NULL, RDW_ERASE | RDW_ERASENOW | RDW_INVALIDATE);
 
     D3DPRESENT_PARAMETERS cp = *pp;
     cp.Windowed = TRUE, cp.SwapEffect = D3DSWAPEFFECT_COPY;
     cp.BackBufferCount = cp.FullScreen_RefreshRateInHz = 0;
     cp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
-    HRESULT hr = g_CreateDevice(this, idx, type, hwnd, flags, &cp, dev);
+    HRESULT hr = g_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
 
     if (SUCCEEDED(hr) && !g_Present && !g_Reset)
     {

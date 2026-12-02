@@ -3,6 +3,7 @@
 #include <windef.h>
 #include <wingdi.h>
 #include <winuser.h>
+#include <shlwapi.h>
 #include <synchapi.h>
 #include <memoryapi.h>
 #include <processthreadsapi.h>
@@ -10,13 +11,15 @@
 VOID WINAPI (*g_Sleep)(DWORD) = {};
 BOOL WINAPI (*g_EnumDisplaySettingsA)(PVOID, DWORD, PVOID) = {};
 BOOL WINAPI (*g_EnumDisplaySettingsW)(PVOID, DWORD, PVOID) = {};
+HWND WINAPI (*g_CreateWindowExA)(DWORD, PVOID, PVOID, DWORD, INT, INT, INT, INT, HWND, HMENU, HMODULE, PVOID) = {};
+HWND WINAPI (*g_CreateWindowExW)(DWORD, PVOID, PVOID, DWORD, INT, INT, INT, INT, HWND, HMENU, HMODULE, PVOID) = {};
 
 INT WINAPI $ShowCursor(BOOL show)
 {
     return show ? 0 : -1;
 }
 
-BOOL WINAPI $EnableWindow(HWND hwnd, BOOL enable)
+BOOL WINAPI $EnableWindow(HWND wnd, BOOL flag)
 {
     return TRUE;
 }
@@ -48,6 +51,22 @@ BOOL WINAPI $EnumDisplaySettingsW(PVOID name, DWORD idx, PDEVMODEW dm)
     dm->dmDisplayFrequency = 0;
 
     return TRUE;
+}
+
+HWND WINAPI $CreateWindowExA(DWORD ews, PVOID atom, PVOID name, DWORD ws, INT x, INT y, INT w, INT h, HWND wnd,
+                             HMENU menu, HMODULE mod, PVOID pv)
+{
+    if (!IS_INTRESOURCE(atom) && !StrCmpCA("BASE", atom))
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    return g_CreateWindowExA(ews, atom, name, ws, x, y, w, h, wnd, menu, mod, pv);
+}
+
+HWND WINAPI $CreateWindowExW(DWORD ews, PVOID atom, PVOID name, DWORD ws, INT x, INT y, INT w, INT h, HWND wnd,
+                             HMENU menu, HMODULE mod, PVOID pv)
+{
+    if (!IS_INTRESOURCE(atom) && !StrCmpCW(L"BASE", atom))
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    return g_CreateWindowExW(ews, atom, name, ws, x, y, w, h, wnd, menu, mod, pv);
 }
 
 PVOID CreateDetour(PVOID src, PVOID dst)

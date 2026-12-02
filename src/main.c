@@ -6,10 +6,10 @@
 
 HRESULT WINAPI (*g_SetCooperativeLevel)(PVOID, HWND, DWORD) = {};
 
-HRESULT WINAPI SetCooperativeLevel(PVOID this, HWND hwnd, DWORD flags)
+HRESULT WINAPI SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
 {
     flags &= ~DISCL_NOWINKEY;
-    return g_SetCooperativeLevel(this, hwnd, flags);
+    return g_SetCooperativeLevel(this, wnd, flags);
 }
 
 __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, REFIID iid, PVOID *obj, LPUNKNOWN unk)
@@ -37,14 +37,14 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
     return s_ptr(mod, ver, iid, obj, unk);
 }
 
-BOOL WINAPI DllMain(HMODULE lib, DWORD rsn, PVOID pv)
+BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
 {
     if (rsn == DLL_PROCESS_ATTACH)
     {
-        DisableThreadLibraryCalls(lib);
-        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-
         DwmEnableMMCSS(TRUE);
+
+        DisableThreadLibraryCalls(mod);
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE);
 
         LPDIRECT3D9 dx9 = Direct3DCreate9(D3D_SDK_VERSION);
 
@@ -53,6 +53,9 @@ BOOL WINAPI DllMain(HMODULE lib, DWORD rsn, PVOID pv)
 
         g_Sleep = CreateDetour(Sleep, $Sleep);
         g_CreateDevice = CreateDetour(dx9->lpVtbl->CreateDevice, CreateDevice);
+
+        g_CreateWindowExA = CreateDetour(CreateWindowExA, $CreateWindowExA);
+        g_CreateWindowExW = CreateDetour(CreateWindowExW, $CreateWindowExW);
 
         g_EnumDisplaySettingsA = CreateDetour(EnumDisplaySettingsA, $EnumDisplaySettingsA);
         g_EnumDisplaySettingsW = CreateDetour(EnumDisplaySettingsW, $EnumDisplaySettingsW);
