@@ -38,31 +38,31 @@ HRESULT WINAPI Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND wnd, P
     while (now < s_last)
         QueryInterruptTimePrecise(&now);
 
-    D3DVIEWPORT9 vp = {};
-    this->lpVtbl->GetViewport(this, &vp);
-
     D3DDEVICE_CREATION_PARAMETERS cp = {};
     this->lpVtbl->GetCreationParameters(this, &cp);
 
     RECT rc = {};
     GetClientRect(cp.hFocusWindow, &rc);
 
+    D3DVIEWPORT9 vp = {};
+    this->lpVtbl->GetViewport(this, &vp);
+
     INT w = rc.right;
-    INT h = MulDiv(w, 3, 4);
+    INT h = MulDiv(w, vp.Height, vp.Width);
 
     if (h > rc.bottom)
     {
         h = rc.bottom;
-        w = MulDiv(h, 4, 3);
+        w = MulDiv(h, vp.Width, vp.Height);
     }
 
     INT x = (rc.right - w) / 2;
     INT y = (rc.bottom - h) / 2;
 
-    RECT fb = {x, y, x + w, y + h};
-    RECT bb = {vp.X, vp.Y, vp.X + vp.Width, vp.Y + vp.Height};
+    rc = (RECT){x, y, w + x, h + y};
+    vp.Width += vp.X, vp.Height += vp.Y;
 
-    return g_Present(this, &bb, &fb, NULL, NULL);
+    return g_Present(this, &vp, &rc, NULL, NULL);
 }
 
 HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
