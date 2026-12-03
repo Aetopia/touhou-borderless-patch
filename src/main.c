@@ -6,10 +6,9 @@
 
 HRESULT WINAPI (*g_SetCooperativeLevel)(PVOID, HWND, DWORD) = {};
 
-HRESULT WINAPI SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
+HRESULT WINAPI $SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
 {
-    flags &= ~DISCL_NOWINKEY;
-    return g_SetCooperativeLevel(this, wnd, flags);
+    return g_SetCooperativeLevel(this, wnd, flags & ~DISCL_NOWINKEY);
 }
 
 __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, REFIID iid, PVOID *obj, LPUNKNOWN unk)
@@ -21,7 +20,7 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
         WCHAR path[MAX_PATH] = {};
         GetSystemDirectoryW(path, MAX_PATH);
 
-        HMODULE lib = LoadLibraryW(lstrcatW(path, L"/DINPUT8"));
+        HMODULE lib = LoadLibraryW(wcscat(path, L"/DINPUT8"));
         s_ptr = (PVOID)GetProcAddress(lib, "DirectInput8Create");
 
         LPDIRECTINPUT8W di8 = {};
@@ -30,7 +29,7 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
         LPDIRECTINPUTDEVICE8W dev = {};
         di8->lpVtbl->CreateDevice(di8, &GUID_SysMouseEm, &dev, NULL);
 
-        g_SetCooperativeLevel = CreateDetour(dev->lpVtbl->SetCooperativeLevel, SetCooperativeLevel);
+        g_SetCooperativeLevel = CreateDetour(dev->lpVtbl->SetCooperativeLevel, $SetCooperativeLevel);
         dev->lpVtbl->Release(dev), di8->lpVtbl->Release(di8);
     }
 
@@ -52,7 +51,7 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
         CreateDetour(EnableWindow, $EnableWindow);
 
         g_Sleep = CreateDetour(Sleep, $Sleep);
-        g_CreateDevice = CreateDetour(dx9->lpVtbl->CreateDevice, CreateDevice);
+        g_CreateDevice = CreateDetour(dx9->lpVtbl->CreateDevice, $CreateDevice);
 
         g_CreateWindowExA = CreateDetour(CreateWindowExA, $CreateWindowExA);
         g_CreateWindowExW = CreateDetour(CreateWindowExW, $CreateWindowExW);

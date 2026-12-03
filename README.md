@@ -65,8 +65,8 @@ https://github.com/user-attachments/assets/9d57d8a5-3f28-4521-9ebc-fdd175e5f498
 - Place `dinput8.dll` in the game's install folder.
 
 ## Build
-1. Install [MinGW (x86)](https://www.mingw-w64.org) on your system.
-2. Run [`BUILD.cmd`](BUILD.cmd) to build the project.
+- Install [MinGW](https://www.mingw-w64.org) (x86 + UCRT).
+- Run [`BUILD.cmd`](BUILD.cmd) to compile.
 
 ## References
 - https://github.com/astral4/neopatch

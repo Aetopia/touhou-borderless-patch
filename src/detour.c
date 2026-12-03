@@ -3,7 +3,6 @@
 #include <windef.h>
 #include <wingdi.h>
 #include <winuser.h>
-#include <shlwapi.h>
 #include <synchapi.h>
 #include <memoryapi.h>
 #include <processthreadsapi.h>
@@ -56,7 +55,7 @@ BOOL WINAPI $EnumDisplaySettingsW(PVOID name, DWORD idx, PDEVMODEW dm)
 HWND WINAPI $CreateWindowExA(DWORD ews, PVOID atom, PVOID name, DWORD ws, INT x, INT y, INT w, INT h, HWND wnd,
                              HMENU menu, HMODULE mod, PVOID pv)
 {
-    if (!IS_INTRESOURCE(atom) && !StrCmpCA("BASE", atom))
+    if (!IS_INTRESOURCE(atom) && !strcmp("BASE", atom))
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     return g_CreateWindowExA(ews, atom, name, ws, x, y, w, h, wnd, menu, mod, pv);
 }
@@ -64,7 +63,7 @@ HWND WINAPI $CreateWindowExA(DWORD ews, PVOID atom, PVOID name, DWORD ws, INT x,
 HWND WINAPI $CreateWindowExW(DWORD ews, PVOID atom, PVOID name, DWORD ws, INT x, INT y, INT w, INT h, HWND wnd,
                              HMENU menu, HMODULE mod, PVOID pv)
 {
-    if (!IS_INTRESOURCE(atom) && !StrCmpCW(L"BASE", atom))
+    if (!IS_INTRESOURCE(atom) && !wcscmp(L"BASE", atom))
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     return g_CreateWindowExW(ews, atom, name, ws, x, y, w, h, wnd, menu, mod, pv);
 }
@@ -80,14 +79,14 @@ PVOID CreateDetour(PVOID src, PVOID dst)
     PVOID ptr = VirtualAlloc(NULL, sizeof jmp * 2, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
     jmp.addr = (src + sizeof jmp) - (ptr + sizeof jmp * 2);
 
-    __movsb(ptr, src, sizeof jmp);
-    __movsb(ptr + sizeof jmp, (PVOID)&jmp, sizeof jmp);
+    memcpy(ptr, src, sizeof jmp);
+    memcpy(ptr + sizeof jmp, &jmp, sizeof jmp);
 
     DWORD flags = {};
     VirtualProtect(src, sizeof jmp, PAGE_EXECUTE_READWRITE, &flags);
 
     jmp.addr = dst - (src + sizeof jmp);
-    __movsb(src, (PVOID)&jmp, sizeof jmp);
+    memcpy(src, &jmp, sizeof jmp);
 
     VirtualProtect(src, sizeof jmp, flags, &(DWORD){});
     FlushInstructionCache(GetCurrentProcess(), NULL, 0);
