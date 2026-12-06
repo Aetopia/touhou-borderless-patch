@@ -12,12 +12,11 @@ HRESULT WINAPI (*g_CreateDevice)(PVOID, UINT, D3DDEVTYPE, HWND, DWORD, PVOID, PV
 
 HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
-    D3DPRESENT_PARAMETERS rp = *pp;
     D3DDEVICE_CREATION_PARAMETERS cp = {};
-
     this->lpVtbl->GetCreationParameters(this, &cp);
     SetWindowSubclass(cp.hFocusWindow, $WndProc, 0, pp->Windowed);
 
+    D3DPRESENT_PARAMETERS rp = *pp;
     rp.Windowed = TRUE, rp.SwapEffect = D3DSWAPEFFECT_COPY;
     rp.BackBufferCount = rp.FullScreen_RefreshRateInHz = 0;
     rp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
@@ -89,6 +88,7 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
     cp.BackBufferCount = cp.FullScreen_RefreshRateInHz = 0;
     cp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
+    flags |= D3DCREATE_NOWINDOWCHANGES;
     HRESULT hr = g_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
 
     if (SUCCEEDED(hr) && !g_Present && !g_Reset)
