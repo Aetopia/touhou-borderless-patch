@@ -3,7 +3,6 @@
 Adds resizable window & borderless fullscreen support to Touhou games.
 
 ## Games
-
 > [!TIP]
 > This patch might work with other entires!
 > - This list shows games that are confirmed to work.
@@ -28,26 +27,18 @@ Adds resizable window & borderless fullscreen support to Touhou games.
 https://github.com/user-attachments/assets/9d57d8a5-3f28-4521-9ebc-fdd175e5f498
 
 ### Tweaks
-
-> [!NOTE]
-> - The games are now [DPI aware](https://learn.microsoft.com/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows#dpi-awareness-mode) to avoid bitmap stretching.
-> - Desktop Window Manager now [opts in](https://learn.microsoft.com/windows/win32/direct3darticles/direct3d-9ex-improvements#summary-of-programming-recommendations-for-frame-synchronization) for MMCSS scheduling.
+> [!IMPORTANT]
+> The games are now [DPI aware](https://learn.microsoft.com/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows#dpi-awareness-mode) to avoid bitmap stretching.
 
 #### For all Touhou games:
-
-> [!CAUTION]
-> Calls to [`Sleep()`](https://learn.microsoft.com/windows/win32/api/synchapi/nf-synchapi-sleep) are clamped to 0 ~ 1 ms.
 
 - The presentation rate is constrained to 60 Hz.
 - DirectInput no longer [blocks](https://learn.microsoft.com/previous-versions/windows/desktop/ee417921(v=vs.85)) the Windows key.
 
 #### For Touhou 18 & later:
 
-> [!NOTE]
-> All options within the startup dialog are unlocked.
-
-- The queried display resolution is clamped to 1280 x 960.
-- The inbox borderless windowed is overridden on purpose.
+- The queried display resolution is spoofed.
+- The inbox borderless windowed is overridden.
 
 ## Usage
 
@@ -65,11 +56,5 @@ https://github.com/user-attachments/assets/9d57d8a5-3f28-4521-9ebc-fdd175e5f498
 - Place `dinput8.dll` in the game's install folder.
 
 ## Build
-1. Install [MinGW (x86)](https://www.mingw-w64.org) on your system.
-2. Run [`BUILD.cmd`](BUILD.cmd) to build the project.
-
-## References
-- https://github.com/astral4/neopatch
-- https://github.com/GensokyoClub/th06
-- https://github.com/GensokyoClub/th08
-- https://github.com/khang06/OpenInputLagPatch
+- Install [MinGW](https://www.mingw-w64.org) (x86 + UCRT).
+- Run [`BUILD.cmd`](BUILD.cmd) to build.
