@@ -2,17 +2,17 @@
 
 #include <windef.h>
 #include <winuser.h>
-#include <winbase.h>
 #include <commctrl.h>
 
 LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, DWORD_PTR data)
 {
     switch (msg)
     {
-    case WM_SIZE:
-    case WM_PAINT:
-    case WM_ERASEBKGND:
     case WM_ACTIVATEAPP: {
+        return 0;
+    }
+    case WM_PAINT:
+    case WM_ERASEBKGND: {
         return DefWindowProcW(wnd, msg, wpm, lpm);
     }
     case WM_SYSCOMMAND: {
@@ -34,6 +34,11 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
             return DefWindowProcW(wnd, msg, wpm, lpm);
         return SetCursor(NULL), TRUE;
     }
+    case WM_WINDOWPOSCHANGED: {
+        if (WS_EX_TOPMOST & GetWindowLongW(wnd, GWL_EXSTYLE))
+            SetWindowPos(wnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+        return 0;
+    }
     case WM_STYLECHANGING: {
         LPSTYLESTRUCT ws = (LPSTYLESTRUCT)lpm;
         switch (wpm)
@@ -48,11 +53,6 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
             break;
         }
         }
-        return 0;
-    }
-    case WM_WINDOWPOSCHANGED: {
-        if (WS_EX_TOPMOST & GetWindowLongW(wnd, GWL_EXSTYLE))
-            SetWindowPos(wnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
         return 0;
     }
     case WM_WINDOWPOSCHANGING: {
