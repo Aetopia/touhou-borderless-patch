@@ -22,18 +22,20 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
 
         HMODULE lib = LoadLibraryW(wcscat(path, L"/DINPUT8"));
         s_ptr = (PVOID)GetProcAddress(lib, "DirectInput8Create");
-
-        LPDIRECTINPUT8W di8 = {};
-        s_ptr(lib, DIRECTINPUT_VERSION, &IID_IDirectInput8W, (PVOID)&di8, NULL);
-
-        LPDIRECTINPUTDEVICE8W dev = {};
-        di8->lpVtbl->CreateDevice(di8, &GUID_SysMouseEm, &dev, NULL);
-
-        g_SetCooperativeLevel = $(dev->lpVtbl->SetCooperativeLevel, $SetCooperativeLevel);
-        dev->lpVtbl->Release(dev), di8->lpVtbl->Release(di8);
     }
 
-    return s_ptr(mod, ver, iid, obj, unk);
+    HRESULT hr = s_ptr(mod, ver, iid, obj, unk);
+
+    if (SUCCEEDED(hr) && !g_SetCooperativeLevel)
+    {
+        LPDIRECTINPUTDEVICE8W dev = {};
+        ((LPDIRECTINPUT8W)*obj)->lpVtbl->CreateDevice(*obj, &GUID_SysMouseEm, &dev, NULL);
+
+        g_SetCooperativeLevel = $(dev->lpVtbl->SetCooperativeLevel, $SetCooperativeLevel);
+        dev->lpVtbl->Release(dev);
+    }
+
+    return hr;
 }
 
 BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
