@@ -4,7 +4,7 @@
 #include <winuser.h>
 #include <commctrl.h>
 
-LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, DWORD_PTR data)
+LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, DWORD_PTR data)
 {
     switch (msg)
     {

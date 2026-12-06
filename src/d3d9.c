@@ -10,13 +10,13 @@ HRESULT WINAPI (*g_Reset)(PVOID, PVOID) = {};
 HRESULT WINAPI (*g_Present)(PVOID, PVOID, PVOID, HWND, PVOID) = {};
 HRESULT WINAPI (*g_CreateDevice)(PVOID, UINT, D3DDEVTYPE, HWND, DWORD, PVOID, PVOID) = {};
 
-HRESULT WINAPI Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
+HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
     D3DPRESENT_PARAMETERS rp = *pp;
     D3DDEVICE_CREATION_PARAMETERS cp = {};
 
     this->lpVtbl->GetCreationParameters(this, &cp);
-    SetWindowSubclass(cp.hFocusWindow, WndProc, 0, pp->Windowed);
+    SetWindowSubclass(cp.hFocusWindow, $WndProc, 0, pp->Windowed);
 
     rp.Windowed = TRUE, rp.SwapEffect = D3DSWAPEFFECT_COPY;
     rp.BackBufferCount = rp.FullScreen_RefreshRateInHz = 0;
@@ -25,7 +25,7 @@ HRESULT WINAPI Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
     return g_Reset(this, &rp);
 }
 
-HRESULT WINAPI Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND wnd, PVOID rgn)
+HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND wnd, PVOID rgn)
 {
     static ULONG64 s_last = {};
 
@@ -65,10 +65,10 @@ HRESULT WINAPI Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND wnd, P
     return g_Present(this, &bb, &fb, NULL, NULL);
 }
 
-HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
-                            LPDIRECT3DDEVICE9 *dev)
+HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
+                             LPDIRECT3DDEVICE9 *dev)
 {
-    SetWindowSubclass(wnd, WndProc, 0, pp->Windowed);
+    SetWindowSubclass(wnd, $WndProc, 0, pp->Windowed);
 
     SetWindowLongW(wnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
     SetWindowLongW(wnd, GWL_STYLE, WS_VISIBLE * IsWindowVisible(wnd));
@@ -93,8 +93,8 @@ HRESULT WINAPI CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWO
 
     if (SUCCEEDED(hr) && !g_Present && !g_Reset)
     {
-        g_Reset = CreateDetour((*dev)->lpVtbl->Reset, Reset);
-        g_Present = CreateDetour((*dev)->lpVtbl->Present, Present);
+        g_Reset = $((*dev)->lpVtbl->Reset, $Reset);
+        g_Present = $((*dev)->lpVtbl->Present, $Present);
     }
 
     return hr;

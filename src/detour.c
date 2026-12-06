@@ -68,7 +68,7 @@ HWND WINAPI $CreateWindowExW(DWORD ews, PVOID atom, PVOID name, DWORD ws, INT x,
     return g_CreateWindowExW(ews, atom, name, ws, x, y, w, h, wnd, menu, mod, pv);
 }
 
-PVOID CreateDetour(PVOID src, PVOID dst)
+PVOID $(PVOID src, PVOID dst)
 {
     struct __attribute((packed))
     {
