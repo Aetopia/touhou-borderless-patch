@@ -3,29 +3,18 @@
 #include <windef.h>
 #include <wingdi.h>
 #include <winuser.h>
-#include <synchapi.h>
 #include <memoryapi.h>
 #include <processthreadsapi.h>
 
-VOID WINAPI (*g_Sleep)(DWORD) = {};
 BOOL WINAPI (*g_EnumDisplaySettingsA)(PVOID, DWORD, PVOID) = {};
 BOOL WINAPI (*g_EnumDisplaySettingsW)(PVOID, DWORD, PVOID) = {};
+
 HWND WINAPI (*g_CreateWindowExA)(DWORD, PVOID, PVOID, DWORD, INT, INT, INT, INT, HWND, HMENU, HMODULE, PVOID) = {};
 HWND WINAPI (*g_CreateWindowExW)(DWORD, PVOID, PVOID, DWORD, INT, INT, INT, INT, HWND, HMENU, HMODULE, PVOID) = {};
 
 INT WINAPI $ShowCursor(BOOL flag)
 {
     return flag ? 0 : -1;
-}
-
-BOOL WINAPI $EnableWindow(HWND wnd, BOOL flag)
-{
-    return TRUE;
-}
-
-VOID WINAPI $Sleep(DWORD ms)
-{
-    g_Sleep(ms ? 1 : 0);
 }
 
 BOOL WINAPI $EnumDisplaySettingsA(PVOID name, DWORD idx, PDEVMODEA dm)
