@@ -6,9 +6,9 @@
 #include "patch.c"
 #include "window.c"
 
-HRESULT WINAPI (*g_Reset)(PVOID, PVOID) = {};
-HRESULT WINAPI (*g_Present)(PVOID, PVOID, PVOID, HWND, PVOID) = {};
-HRESULT WINAPI (*g_CreateDevice)(PVOID, UINT, D3DDEVTYPE, HWND, DWORD, PVOID, PVOID) = {};
+HRESULT WINAPI (*v_Reset)(PVOID, PVOID) = {};
+HRESULT WINAPI (*v_Present)(PVOID, PVOID, PVOID, HWND, PVOID) = {};
+HRESULT WINAPI (*v_CreateDevice)(PVOID, UINT, D3DDEVTYPE, HWND, DWORD, PVOID, PVOID) = {};
 
 HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
@@ -21,7 +21,7 @@ HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
     rp.BackBufferCount = rp.FullScreen_RefreshRateInHz = 0;
     rp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
-    return g_Reset(this, &rp);
+    return v_Reset(this, &rp);
 }
 
 HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND wnd, PVOID rgn)
@@ -61,7 +61,7 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND wnd, 
     while (now < s_last)
         QueryInterruptTimePrecise(&now);
 
-    return g_Present(this, &vp, &rc, NULL, NULL);
+    return v_Present(this, &vp, &rc, NULL, NULL);
 }
 
 HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
@@ -89,12 +89,12 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
     cp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
     flags |= D3DCREATE_NOWINDOWCHANGES;
-    HRESULT hr = g_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
+    HRESULT hr = v_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
 
     if (SUCCEEDED(hr))
     {
-        g_Reset ?: VTBL(*dev, Reset);
-        g_Present ?: VTBL(*dev, Present);
+        v_Reset ?: VTBL(*dev, Reset);
+        v_Present ?: VTBL(*dev, Present);
     }
     return hr;
 }

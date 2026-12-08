@@ -4,8 +4,8 @@
 #include <wingdi.h>
 #include <winuser.h>
 
-BOOL WINAPI (*g_EnumDisplaySettingsA)(PVOID, DWORD, PVOID) = {};
-BOOL WINAPI (*g_EnumDisplaySettingsW)(PVOID, DWORD, PVOID) = {};
+BOOL WINAPI (*l_EnumDisplaySettingsA)(PVOID, DWORD, PVOID) = {};
+BOOL WINAPI (*l_EnumDisplaySettingsW)(PVOID, DWORD, PVOID) = {};
 
 HWND WINAPI (*g_CreateWindowExA)(DWORD, PVOID, PVOID, DWORD, INT, INT, INT, INT, HWND, HMENU, HMODULE, PVOID) = {};
 HWND WINAPI (*g_CreateWindowExW)(DWORD, PVOID, PVOID, DWORD, INT, INT, INT, INT, HWND, HMENU, HMODULE, PVOID) = {};
@@ -17,7 +17,7 @@ INT WINAPI $ShowCursor(BOOL pv)
 
 BOOL WINAPI $EnumDisplaySettingsA(PVOID name, DWORD idx, PDEVMODEA dm)
 {
-    BOOL flag = g_EnumDisplaySettingsA(name, idx, dm);
+    BOOL flag = l_EnumDisplaySettingsA(name, idx, dm);
 
     if (flag)
     {
@@ -31,7 +31,7 @@ BOOL WINAPI $EnumDisplaySettingsA(PVOID name, DWORD idx, PDEVMODEA dm)
 
 BOOL WINAPI $EnumDisplaySettingsW(PVOID name, DWORD idx, PDEVMODEW dm)
 {
-    BOOL flag = g_EnumDisplaySettingsW(name, idx, dm);
+    BOOL flag = l_EnumDisplaySettingsW(name, idx, dm);
 
     if (flag)
     {
