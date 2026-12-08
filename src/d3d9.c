@@ -3,7 +3,7 @@
 #include <d3d9.h>
 #include <realtimeapiset.h>
 
-#include "detour.c"
+#include "patch.c"
 #include "window.c"
 
 HRESULT WINAPI (*g_Reset)(PVOID, PVOID) = {};
@@ -91,11 +91,10 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
     flags |= D3DCREATE_NOWINDOWCHANGES;
     HRESULT hr = g_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
 
-    if (SUCCEEDED(hr) && !g_Present && !g_Reset)
+    if (SUCCEEDED(hr))
     {
-        g_Reset = $((*dev)->lpVtbl->Reset, $Reset);
-        g_Present = $((*dev)->lpVtbl->Present, $Present);
+        g_Reset ?: VTBL(*dev, Reset);
+        g_Present ?: VTBL(*dev, Present);
     }
-
     return hr;
 }
