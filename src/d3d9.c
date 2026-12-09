@@ -3,12 +3,12 @@
 #include <d3d9.h>
 #include <realtimeapiset.h>
 
-#include "patch.c"
+#include "memory.c"
 #include "window.c"
 
-HRESULT WINAPI (*v_Reset)(PVOID, PVOID) = {};
-HRESULT WINAPI (*v_Present)(PVOID, PVOID, PVOID, HWND, PVOID) = {};
-HRESULT WINAPI (*v_CreateDevice)(PVOID, UINT, D3DDEVTYPE, HWND, DWORD, PVOID, PVOID) = {};
+$VTABLE(LPDIRECT3DDEVICE9, Reset);
+$VTABLE(LPDIRECT3D9, CreateDevice);
+$VTABLE(LPDIRECT3DDEVICE9, Present);
 
 HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
@@ -24,7 +24,7 @@ HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
     return v_Reset(this, &rp);
 }
 
-HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND wnd, PVOID rgn)
+HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, PVOID rgn)
 {
     static ULONG64 s_last = {};
 
@@ -61,7 +61,7 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PVOID src, PVOID dst, HWND wnd, 
     while (now < s_last)
         QueryInterruptTimePrecise(&now);
 
-    return v_Present(this, &vp, &rc, NULL, NULL);
+    return v_Present(this, (PRECT)&vp, &rc, NULL, NULL);
 }
 
 HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
@@ -93,8 +93,8 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
 
     if (SUCCEEDED(hr))
     {
-        v_Reset ?: VTBL(*dev, Reset);
-        v_Present ?: VTBL(*dev, Present);
+        v_Reset ?: VTABLE(*dev, Reset);
+        v_Present ?: VTABLE(*dev, Present);
     }
     return hr;
 }

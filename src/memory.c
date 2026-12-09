@@ -4,26 +4,32 @@
 #include <libloaderapi.h>
 #include <processthreadsapi.h>
 
-#define LOCAL(fn) (l_##fn = Local(#fn, $##fn))
-#define GLOBAL(fn) (g_##fn = Global(fn, $##fn))
+#define $MODULE(fn) typeof(&fn) m_##fn = {}
+#define $PROCESS(fn) typeof(&fn) p_##fn = {}
+#define $VTABLE(pv, fn) typeof(((pv)0)->lpVtbl->fn) v_##fn = {}
 
-#define STUB(fn) ((VOID)Local(#fn, $##fn))
-#define VTBL(pv, fn) (v_##fn = Global((pv)->lpVtbl->fn, $##fn))
+#define PROCESS(fn) (p_##fn = Process(fn, $##fn))
+#define MODULE(fn) (m_##fn = (typeof(&fn))Module(#fn, $##fn))
 
-PVOID Swap(PVOID *src, PVOID *dst)
+#define STUB(fn) ((VOID)(typeof(&fn))Module(#fn, $##fn))
+#define VTABLE(pv, fn) (v_##fn = Process((pv)->lpVtbl->fn, $##fn))
+
+PVOID Patch(PVOID *src, PVOID *dst)
 {
     PVOID ptr = *src;
 
     DWORD flags = {};
     VirtualProtect(src, sizeof ptr, PAGE_EXECUTE_READWRITE, &flags);
 
-    *src = *dst, VirtualProtect(src, sizeof ptr, flags, &(DWORD){});
+    *src = *dst;
+
+    VirtualProtect(src, sizeof ptr, flags, &(DWORD){});
     FlushInstructionCache(GetCurrentProcess(), NULL, 0);
 
     return ptr;
 }
 
-PVOID Local(PSTR src, PVOID dst)
+PVOID Module(PSTR src, PVOID dst)
 {
     PVOID img = GetModuleHandleW(NULL);
     PIMAGE_NT_HEADERS nt = img + ((PIMAGE_DOS_HEADER)img)->e_lfanew;
@@ -44,13 +50,13 @@ PVOID Local(PSTR src, PVOID dst)
             if (strcmp(src, ptr->Name))
                 continue;
 
-            return Swap((PVOID)&iat->u1.Function, &dst);
+            return Patch((PVOID)&iat->u1.Function, &dst);
         }
     }
     return NULL;
 }
 
-PVOID Global(PVOID src, PVOID dst)
+PVOID Process(PVOID src, PVOID dst)
 {
     struct __attribute((packed))
     {

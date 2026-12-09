@@ -1,11 +1,11 @@
-#include "d3d9.c"
-#include "hooks.c"
-
 #include <dwmapi.h>
 #include <dinput.h>
 #include <dinputd.h>
 
-HRESULT WINAPI (*v_SetCooperativeLevel)(PVOID, HWND, DWORD) = {};
+#include "d3d9.c"
+#include "detours.c"
+
+$VTABLE(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
 
 HRESULT WINAPI $SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
 {
@@ -14,7 +14,7 @@ HRESULT WINAPI $SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
 
 __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, REFIID iid, PVOID *obj, LPUNKNOWN unk)
 {
-    static HRESULT WINAPI (*s_ptr)(PVOID, DWORD, REFIID, PVOID, PVOID) = {};
+    static typeof(&DirectInput8Create) s_ptr = {};
 
     if (!s_ptr)
     {
@@ -29,13 +29,12 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
 
     if (SUCCEEDED(hr) && !v_SetCooperativeLevel)
     {
+        LPDIRECTINPUT8 di8 = *obj;
         LPDIRECTINPUTDEVICE8W dev = {};
-        ((LPDIRECTINPUT8W)*obj)->lpVtbl->CreateDevice(*obj, &GUID_SysMouseEm, &dev, NULL);
 
-        VTBL(dev, SetCooperativeLevel);
-        dev->lpVtbl->Release(dev);
+        di8->lpVtbl->CreateDevice(di8, &GUID_SysMouseEm, &dev, NULL);
+        VTABLE(dev, SetCooperativeLevel), dev->lpVtbl->Release(dev);
     }
-
     return hr;
 }
 
@@ -48,16 +47,18 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
         DisableThreadLibraryCalls(mod);
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE);
 
+        STUB(SetCursor);
         STUB(ShowCursor);
 
-        GLOBAL(CreateWindowExA);
-        GLOBAL(CreateWindowExW);
+        PROCESS(CreateWindowExA);
+        PROCESS(CreateWindowExW);
 
-        LOCAL(EnumDisplaySettingsA);
-        LOCAL(EnumDisplaySettingsW);
+        MODULE(Sleep);
+        MODULE(EnumDisplaySettingsA);
+        MODULE(EnumDisplaySettingsW);
 
         LPDIRECT3D9 dx9 = Direct3DCreate9(D3D_SDK_VERSION);
-        VTBL(dx9, CreateDevice), dx9->lpVtbl->Release(dx9);
+        VTABLE(dx9, CreateDevice), dx9->lpVtbl->Release(dx9);
     }
     return TRUE;
 }
