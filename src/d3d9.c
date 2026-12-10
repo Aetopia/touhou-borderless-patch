@@ -68,22 +68,6 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
 HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
                              LPDIRECT3DDEVICE9 *dev)
 {
-    SetWindowSubclass(wnd, $WndProc, 0, pp->Windowed);
-
-    SetWindowLongW(wnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
-    SetWindowLongW(wnd, GWL_STYLE, WS_VISIBLE * IsWindowVisible(wnd));
-
-    SetClassLongW(wnd, GCL_STYLE, CS_VREDRAW | CS_HREDRAW);
-    SetClassLongW(wnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
-
-    UINT wp = SWP_DRAWFRAME | SWP_SHOWWINDOW;
-    wp |= pp->Windowed * (SWP_NOMOVE | SWP_NOSIZE);
-
-    SetWindowPos(wnd, HWND_TOP, 0, 0, 0, 0, wp);
-    SendMessageW(wnd, WM_NCACTIVATE, FALSE, -1);
-
-    RedrawWindow(wnd, NULL, NULL, RDW_ERASE | RDW_ERASENOW | RDW_INVALIDATE);
-
     D3DPRESENT_PARAMETERS cp = *pp;
     flags |= D3DCREATE_NOWINDOWCHANGES;
 
@@ -97,7 +81,22 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
     {
         g_Reset ?: $JMP(*dev, Reset);
         g_Present ?: $JMP(*dev, Present);
-    }
 
+        SetWindowSubclass(wnd, $WndProc, 0, pp->Windowed);
+
+        SetWindowLongW(wnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
+        SetWindowLongW(wnd, GWL_STYLE, WS_VISIBLE * IsWindowVisible(wnd));
+
+        SetClassLongW(wnd, GCL_STYLE, CS_VREDRAW | CS_HREDRAW);
+        SetClassLongW(wnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
+
+        UINT wp = SWP_DRAWFRAME | SWP_SHOWWINDOW;
+        wp |= pp->Windowed * (SWP_NOMOVE | SWP_NOSIZE);
+
+        SetWindowPos(wnd, HWND_TOP, 0, 0, 0, 0, wp);
+        SendMessageW(wnd, WM_NCACTIVATE, FALSE, -1);
+
+        RedrawWindow(wnd, NULL, NULL, RDW_ERASE | RDW_ERASENOW | RDW_INVALIDATE);
+    }
     return hr;
 }
