@@ -42,16 +42,11 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
 {
     if (rsn == DLL_PROCESS_ATTACH)
     {
-        DwmEnableMMCSS(TRUE);
-
-        DisableThreadLibraryCalls(mod);
-        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE);
+        DisableThreadLibraryCalls(mod), DwmEnableMMCSS(TRUE);
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         STUB(SetCursor);
         STUB(ShowCursor);
-
-        PROCESS(CreateWindowExA);
-        PROCESS(CreateWindowExW);
 
         MODULE(Sleep);
         MODULE(EnumDisplaySettingsA);

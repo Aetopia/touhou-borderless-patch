@@ -7,9 +7,6 @@
 
 #include "memory.c"
 
-$PROCESS(CreateWindowExA);
-$PROCESS(CreateWindowExW);
-
 $MODULE(Sleep);
 $MODULE(EnumDisplaySettingsA);
 $MODULE(EnumDisplaySettingsW);
@@ -56,20 +53,4 @@ BOOL WINAPI $EnumDisplaySettingsW(PVOID pv, DWORD idx, PDEVMODEW dm)
     }
 
     return flag;
-}
-
-HWND WINAPI $CreateWindowExA(DWORD ews, PVOID atom, PVOID name, DWORD ws, INT x, INT y, INT w, INT h, HWND wnd,
-                             HMENU menu, HMODULE mod, PVOID pv)
-{
-    if (!IS_INTRESOURCE(atom) && !strcmp("BASE", atom))
-        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    return p_CreateWindowExA(ews, atom, name, ws, x, y, w, h, wnd, menu, mod, pv);
-}
-
-HWND WINAPI $CreateWindowExW(DWORD ews, PVOID atom, PVOID name, DWORD ws, INT x, INT y, INT w, INT h, HWND wnd,
-                             HMENU menu, HMODULE mod, PVOID pv)
-{
-    if (!IS_INTRESOURCE(atom) && !wcscmp(L"BASE", atom))
-        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    return p_CreateWindowExW(ews, atom, name, ws, x, y, w, h, wnd, menu, mod, pv);
 }
