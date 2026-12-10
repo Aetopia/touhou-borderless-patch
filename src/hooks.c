@@ -5,12 +5,6 @@
 #include <winuser.h>
 #include <synchapi.h>
 
-#include "memory.c"
-
-$MODULE(Sleep);
-$MODULE(EnumDisplaySettingsA);
-$MODULE(EnumDisplaySettingsW);
-
 PVOID WINAPI $SetCursor(PVOID pv)
 {
     return NULL;
@@ -24,12 +18,12 @@ INT WINAPI $ShowCursor(BOOL flag)
 VOID WINAPI $Sleep(DWORD ms)
 {
     if (!IsGUIThread(FALSE))
-        m_Sleep(ms ? 1 : 0);
+        Sleep(ms ? 1 : 0);
 }
 
 BOOL WINAPI $EnumDisplaySettingsA(PVOID pv, DWORD idx, PDEVMODEA dm)
 {
-    BOOL flag = m_EnumDisplaySettingsA(pv, idx, dm);
+    BOOL flag = EnumDisplaySettingsA(pv, idx, dm);
 
     if (flag)
     {
@@ -43,7 +37,7 @@ BOOL WINAPI $EnumDisplaySettingsA(PVOID pv, DWORD idx, PDEVMODEA dm)
 
 BOOL WINAPI $EnumDisplaySettingsW(PVOID pv, DWORD idx, PDEVMODEW dm)
 {
-    BOOL flag = m_EnumDisplaySettingsW(pv, idx, dm);
+    BOOL flag = EnumDisplaySettingsW(pv, idx, dm);
 
     if (flag)
     {

@@ -3,25 +3,26 @@
 #include <d3d9.h>
 #include <realtimeapiset.h>
 
-#include "memory.c"
+#include "patch.c"
 #include "window.c"
 
-$VTABLE(LPDIRECT3DDEVICE9, Reset);
-$VTABLE(LPDIRECT3D9, CreateDevice);
-$VTABLE(LPDIRECT3DDEVICE9, Present);
+$COM(LPDIRECT3DDEVICE9, Reset);
+$COM(LPDIRECT3D9, CreateDevice);
+$COM(LPDIRECT3DDEVICE9, Present);
 
 HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
+    D3DPRESENT_PARAMETERS rp = *pp;
     D3DDEVICE_CREATION_PARAMETERS cp = {};
+
     this->lpVtbl->GetCreationParameters(this, &cp);
     SetWindowSubclass(cp.hFocusWindow, $WndProc, 0, pp->Windowed);
 
-    D3DPRESENT_PARAMETERS rp = *pp;
     rp.Windowed = TRUE, rp.SwapEffect = D3DSWAPEFFECT_COPY;
     rp.BackBufferCount = rp.FullScreen_RefreshRateInHz = 0;
     rp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
-    return v_Reset(this, &rp);
+    return g_Reset(this, &rp);
 }
 
 HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, PVOID rgn)
@@ -61,7 +62,7 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     while (now < s_last)
         QueryInterruptTimePrecise(&now);
 
-    return v_Present(this, (PRECT)&vp, &rc, NULL, NULL);
+    return g_Present(this, (PRECT)&vp, &rc, NULL, NULL);
 }
 
 HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
@@ -84,17 +85,19 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
     RedrawWindow(wnd, NULL, NULL, RDW_ERASE | RDW_ERASENOW | RDW_INVALIDATE);
 
     D3DPRESENT_PARAMETERS cp = *pp;
+    flags |= D3DCREATE_NOWINDOWCHANGES;
+
     cp.Windowed = TRUE, cp.SwapEffect = D3DSWAPEFFECT_COPY;
     cp.BackBufferCount = cp.FullScreen_RefreshRateInHz = 0;
     cp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
-    flags |= D3DCREATE_NOWINDOWCHANGES;
-    HRESULT hr = v_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
+    HRESULT hr = g_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
 
     if (SUCCEEDED(hr))
     {
-        v_Reset ?: VTABLE(*dev, Reset);
-        v_Present ?: VTABLE(*dev, Present);
+        g_Reset ?: $JMP(*dev, Reset);
+        g_Present ?: $JMP(*dev, Present);
     }
+
     return hr;
 }
