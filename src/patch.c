@@ -5,8 +5,8 @@
 #include <processthreadsapi.h>
 
 #define $IAT(fn) IAT(#fn, (typeof(&fn))$##fn)
-#define $JMP(pv, fn) (g_##fn = JMP((pv)->lpVtbl->fn, $##fn))
 #define $COM(pv, fn) typeof(((pv)0)->lpVtbl->fn) g_##fn = {}
+#define $JMP(pv, fn) ((VOID)(g_##fn = JMP((pv)->lpVtbl->fn, $##fn)))
 
 PVOID JMP(PVOID src, PVOID dst)
 {

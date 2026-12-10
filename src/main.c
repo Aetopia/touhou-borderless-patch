@@ -14,18 +14,18 @@ HRESULT WINAPI $SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
 
 __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, REFIID iid, PVOID *obj, LPUNKNOWN unk)
 {
-    static typeof(&DirectInput8Create) s_ptr = {};
+    static typeof(&DirectInput8Create) s_fn = {};
 
-    if (!s_ptr)
+    if (!s_fn)
     {
         WCHAR path[MAX_PATH] = {};
         GetSystemDirectoryW(path, MAX_PATH);
 
         HMODULE lib = LoadLibraryW(wcscat(path, L"/DINPUT8"));
-        s_ptr = (PVOID)GetProcAddress(lib, "DirectInput8Create");
+        s_fn = (PVOID)GetProcAddress(lib, "DirectInput8Create");
     }
 
-    HRESULT hr = s_ptr(mod, ver, iid, obj, unk);
+    HRESULT hr = s_fn(mod, ver, iid, obj, unk);
 
     if (SUCCEEDED(hr) && !g_SetCooperativeLevel)
     {
