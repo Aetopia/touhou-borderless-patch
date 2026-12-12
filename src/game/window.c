@@ -9,8 +9,7 @@ LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id,
     switch (msg)
     {
     case WM_SIZE:
-    case WM_ACTIVATEAPP:
-    case WM_DISPLAYCHANGE: {
+    case WM_ACTIVATEAPP: {
         return 0;
     }
     case WM_SYSCOMMAND: {
@@ -35,6 +34,10 @@ LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id,
         if (data || wnd != GetForegroundWindow())
             return DefWindowProcW(wnd, msg, wpm, lpm);
         return SetCursor(NULL), TRUE;
+    }
+    case WM_DISPLAYCHANGE: {
+        data ?: SetWindowPos(wnd, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOZORDER);
+        return 0;
     }
     case WM_WINDOWPOSCHANGED: {
         if (WS_EX_TOPMOST & GetWindowLongW(wnd, GWL_EXSTYLE))
