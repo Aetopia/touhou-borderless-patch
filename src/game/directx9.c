@@ -3,9 +3,9 @@
 #include <d3d9.h>
 #include <realtimeapiset.h>
 
-#include "hooks.c"
-#include "patch.c"
 #include "window.c"
+#include "../detours.c"
+#include "../hooks/kernel32.c"
 
 $COM(LPDIRECT3DDEVICE9, Reset);
 $COM(LPDIRECT3D9, CreateDevice);
