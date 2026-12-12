@@ -18,19 +18,19 @@ PVOID WINAPI $SetCursor(PVOID pv)
 
 INT WINAPI $ShowCursor(BOOL flag)
 {
-    return flag ? 0 : -1;
+    return flag ? 1 : -1;
 }
 
 BOOL WINAPI $EnumDisplaySettingsA(PVOID pv, DWORD idx, PDEVMODEA dm)
 {
     dm->dmPelsWidth = 1284;
     dm->dmPelsHeight = 963;
-    return idx <= 0;
+    return TRUE;
 }
 
 BOOL WINAPI $EnumDisplaySettingsW(PVOID pv, DWORD idx, PDEVMODEW dm)
 {
     dm->dmPelsWidth = 1284;
     dm->dmPelsHeight = 963;
-    return idx <= 0;
+    return TRUE;
 }
