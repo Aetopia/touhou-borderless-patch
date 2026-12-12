@@ -1,4 +1,3 @@
-#include <dwmapi.h>
 #include <dinput.h>
 #include <dinputd.h>
 
@@ -42,14 +41,15 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
 {
     if (rsn == DLL_PROCESS_ATTACH)
     {
+        DisableThreadLibraryCalls(mod);
+
         LPDIRECT3D9 dx9 = Direct3DCreate9(D3D_SDK_VERSION);
         $JMP(dx9, CreateDevice), dx9->lpVtbl->Release(dx9);
 
         $IAT(Sleep), $IAT(SetCursor), $IAT(ShowCursor);
         $IAT(EnumDisplaySettingsA), $IAT(EnumDisplaySettingsW);
 
-        DisableThreadLibraryCalls(mod), DwmEnableMMCSS(TRUE);
-        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
     return TRUE;
 }
