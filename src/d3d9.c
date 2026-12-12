@@ -12,12 +12,11 @@ $COM(LPDIRECT3DDEVICE9, Present);
 
 HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
-    D3DPRESENT_PARAMETERS rp = *pp;
     D3DDEVICE_CREATION_PARAMETERS cp = {};
-
     this->lpVtbl->GetCreationParameters(this, &cp);
     SetWindowSubclass(cp.hFocusWindow, $WndProc, 0, pp->Windowed);
 
+    D3DPRESENT_PARAMETERS rp = *pp;
     rp.Windowed = TRUE, rp.SwapEffect = D3DSWAPEFFECT_COPY;
     rp.BackBufferCount = rp.FullScreen_RefreshRateInHz = 0;
     rp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
@@ -33,9 +32,9 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     this->lpVtbl->GetCreationParameters(this, &cp);
 
     RECT rc = {};
-    D3DVIEWPORT9 vp = {};
-
     GetClientRect(cp.hFocusWindow, &rc);
+
+    D3DVIEWPORT9 vp = {};
     this->lpVtbl->GetViewport(this, &vp);
 
     INT w = rc.right;
@@ -68,35 +67,36 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
 HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
                              LPDIRECT3DDEVICE9 *dev)
 {
-    D3DPRESENT_PARAMETERS cp = *pp;
-    flags |= D3DCREATE_NOWINDOWCHANGES;
+    SetWindowSubclass(wnd, $WndProc, 0, pp->Windowed);
 
+    SendMessageW(wnd, WM_NCACTIVATE, 0, 0);
+    SetCursor(LoadCursorW(NULL, IDC_WAIT));
+
+    LONG gcl = GetWindowLongW(wnd, GWL_STYLE);
+    LONG hbr = (LONG)GetStockObject(BLACK_BRUSH);
+    UINT swp = pp->Windowed * (SWP_NOMOVE | SWP_NOSIZE);
+
+    SetWindowLongW(wnd, GWL_STYLE, gcl);
+    SetWindowLongW(wnd, GWL_EXSTYLE, 0);
+
+    SetClassLongW(wnd, GCL_HBRBACKGROUND, hbr);
+    SetClassLongW(wnd, GCL_STYLE, CS_VREDRAW | CS_HREDRAW);
+
+    RedrawWindow(wnd, NULL, NULL, RDW_ERASE | RDW_ERASENOW | RDW_INVALIDATE);
+    SetWindowPos(wnd, HWND_TOP, 0, 0, 0, 0, swp | SWP_DRAWFRAME | SWP_SHOWWINDOW);
+
+    D3DPRESENT_PARAMETERS cp = *pp;
     cp.Windowed = TRUE, cp.SwapEffect = D3DSWAPEFFECT_COPY;
     cp.BackBufferCount = cp.FullScreen_RefreshRateInHz = 0;
     cp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
+    flags |= D3DCREATE_MULTITHREADED | D3DCREATE_NOWINDOWCHANGES;
     HRESULT hr = g_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
 
     if (SUCCEEDED(hr))
     {
         g_Reset ?: $JMP(*dev, Reset);
         g_Present ?: $JMP(*dev, Present);
-
-        SetWindowSubclass(wnd, $WndProc, 0, pp->Windowed);
-
-        SetWindowLongW(wnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
-        SetWindowLongW(wnd, GWL_STYLE, WS_VISIBLE * IsWindowVisible(wnd));
-
-        SetClassLongW(wnd, GCL_STYLE, CS_VREDRAW | CS_HREDRAW);
-        SetClassLongW(wnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
-
-        UINT wp = SWP_DRAWFRAME | SWP_SHOWWINDOW;
-        wp |= pp->Windowed * (SWP_NOMOVE | SWP_NOSIZE);
-
-        SetWindowPos(wnd, HWND_TOP, 0, 0, 0, 0, wp);
-        SendMessageW(wnd, WM_NCACTIVATE, FALSE, -1);
-
-        RedrawWindow(wnd, NULL, NULL, RDW_ERASE | RDW_ERASENOW | RDW_INVALIDATE);
     }
     return hr;
 }
