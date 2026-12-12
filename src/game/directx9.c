@@ -35,23 +35,20 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     RECT rc = {};
     GetClientRect(cp.hFocusWindow, &rc);
 
-    D3DVIEWPORT9 vp = {};
-    this->lpVtbl->GetViewport(this, &vp);
-
     INT w = rc.right;
-    INT h = MulDiv(w, vp.Height, vp.Width);
+    INT h = MulDiv(w, 3, 4);
 
     if (h > rc.bottom)
     {
         h = rc.bottom;
-        w = MulDiv(h, vp.Width, vp.Height);
+        w = MulDiv(h, 4, 3);
     }
 
-    INT x = (rc.right - w) / 2;
-    INT y = (rc.bottom - h) / 2;
+    rc.left = (rc.right - w) / 2;
+    rc.top = (rc.bottom - h) / 2;
 
-    rc = (RECT){x, y, w + x, h + y};
-    vp.Width += vp.X, vp.Height += vp.Y;
+    rc.right = rc.left + w;
+    rc.bottom = rc.top + h;
 
     ULONG64 now = {};
     QueryInterruptTimePrecise(&now);
@@ -64,7 +61,7 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
         $Sleep(0);
         QueryInterruptTimePrecise(&now);
     }
-    return g_Present(this, (PRECT)&vp, &rc, NULL, NULL);
+    return g_Present(this, NULL, &rc, NULL, NULL);
 }
 
 HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
