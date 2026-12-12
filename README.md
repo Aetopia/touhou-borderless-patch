@@ -10,6 +10,7 @@ Adds resizable window & borderless fullscreen support to Touhou games.
 
 |Entry|Name|
 |:-|:-|
+|6|Embodiment of Scarlet Devil|
 |9|Phantasmagoria of Flower View|
 |9.5|Shoot the Bullet|
 |10|Mountain of Faith|
