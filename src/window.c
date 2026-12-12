@@ -8,12 +8,10 @@ LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id,
 {
     switch (msg)
     {
-    case WM_ACTIVATEAPP: {
+    case WM_SIZE:
+    case WM_ACTIVATEAPP:
+    case WM_DISPLAYCHANGE: {
         return 0;
-    }
-    case WM_PAINT:
-    case WM_ERASEBKGND: {
-        return DefWindowProcW(wnd, msg, wpm, lpm);
     }
     case WM_SYSCOMMAND: {
         switch (GET_SC_WPARAM(wpm))
@@ -23,6 +21,10 @@ LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id,
             return 0;
         }
         break;
+    }
+    case WM_PAINT:
+    case WM_ERASEBKGND: {
+        return DefWindowProcW(wnd, msg, wpm, lpm);
     }
     case WM_NCACTIVATE: {
         wpm = wnd == GetForegroundWindow(), lpm = 0;
