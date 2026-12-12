@@ -14,16 +14,21 @@ INT WINAPI $ShowCursor(BOOL flag)
     return flag ? 1 : -1;
 }
 
+BOOL WINAPI $EnableWindow(HWND wnd, BOOL flag)
+{
+    return TRUE;
+}
+
 BOOL WINAPI $EnumDisplaySettingsA(PVOID pv, DWORD idx, PDEVMODEA dm)
 {
-    dm->dmPelsWidth = 1284;
-    dm->dmPelsHeight = 963;
+    dm->dmPelsWidth = 1280;
+    dm->dmPelsHeight = 960;
     return TRUE;
 }
 
 BOOL WINAPI $EnumDisplaySettingsW(PVOID pv, DWORD idx, PDEVMODEW dm)
 {
-    dm->dmPelsWidth = 1284;
-    dm->dmPelsHeight = 963;
+    dm->dmPelsWidth = 1280;
+    dm->dmPelsHeight = 960;
     return TRUE;
 }

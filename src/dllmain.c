@@ -43,11 +43,15 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
     {
         DisableThreadLibraryCalls(mod);
 
+        $IAT(Sleep);
+        $IAT(SetCursor);
+        $IAT(ShowCursor);
+        $IAT(EnableWindow);
+        $IAT(EnumDisplaySettingsA);
+        $IAT(EnumDisplaySettingsW);
+
         LPDIRECT3D9 dx9 = Direct3DCreate9(D3D_SDK_VERSION);
         $JMP(dx9, CreateDevice), dx9->lpVtbl->Release(dx9);
-
-        $IAT(Sleep), $IAT(SetCursor), $IAT(ShowCursor);
-        $IAT(EnumDisplaySettingsA), $IAT(EnumDisplaySettingsW);
 
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
