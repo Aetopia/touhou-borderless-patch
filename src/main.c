@@ -2,7 +2,6 @@
 #include <dinputd.h>
 
 #include "d3d9.c"
-#include "hooks.c"
 
 $COM(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
 

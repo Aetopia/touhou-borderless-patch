@@ -3,6 +3,7 @@
 #include <d3d9.h>
 #include <realtimeapiset.h>
 
+#include "hooks.c"
 #include "patch.c"
 #include "window.c"
 
@@ -59,8 +60,10 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     s_last = s_last < now ? now : s_last;
 
     while (now < s_last)
+    {
+        $Sleep(0);
         QueryInterruptTimePrecise(&now);
-
+    }
     return g_Present(this, (PRECT)&vp, &rc, NULL, NULL);
 }
 
