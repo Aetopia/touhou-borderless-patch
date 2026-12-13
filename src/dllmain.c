@@ -1,10 +1,9 @@
 #include <dinput.h>
-#include <dinputd.h>
 
 #include "windows/user32.c"
 #include "touhou/graphics.c"
 
-COM(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
+VT(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
 
 HRESULT WINAPI $SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
 {
@@ -45,11 +44,9 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         IAT(Sleep);
-        IAT(EnableWindow);
-
         IAT(SetCursor);
         IAT(ShowCursor);
-
+        IAT(EnableWindow);
         IAT(EnumDisplaySettingsA);
         IAT(EnumDisplaySettingsW);
 

@@ -5,8 +5,8 @@
 #include <processthreadsapi.h>
 
 #define IAT(fn) Module(#fn, (typeof(&fn))$##fn)
-#define COM(type, fn) typeof(((type)0)->lpVtbl->fn) g_##fn = {}
-#define JMP(obj, fn) ((VOID)(g_##fn = Process((obj)->lpVtbl->fn, $##fn)))
+#define VT(pv, fn) typeof(((pv)0)->lpVtbl->fn) g_##fn = {}
+#define JMP(pv, fn) ((VOID)(g_##fn = Process((pv)->lpVtbl->fn, $##fn)))
 
 PVOID Process(PVOID src, PVOID dst)
 {

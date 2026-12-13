@@ -7,9 +7,9 @@
 #include "../detours.c"
 #include "../windows/kernel32.c"
 
-COM(LPDIRECT3DDEVICE9, Reset);
-COM(LPDIRECT3D9, CreateDevice);
-COM(LPDIRECT3DDEVICE9, Present);
+VT(LPDIRECT3DDEVICE9, Reset);
+VT(LPDIRECT3D9, CreateDevice);
+VT(LPDIRECT3DDEVICE9, Present);
 
 HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
