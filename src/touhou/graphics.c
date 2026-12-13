@@ -5,11 +5,11 @@
 
 #include "window.c"
 #include "../detours.c"
-#include "../hooks/kernel32.c"
+#include "../windows/kernel32.c"
 
-$COM(LPDIRECT3DDEVICE9, Reset);
-$COM(LPDIRECT3D9, CreateDevice);
-$COM(LPDIRECT3DDEVICE9, Present);
+COM(LPDIRECT3DDEVICE9, Reset);
+COM(LPDIRECT3D9, CreateDevice);
+COM(LPDIRECT3DDEVICE9, Present);
 
 HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
@@ -91,8 +91,8 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
 
     if (SUCCEEDED(hr))
     {
-        g_Reset ?: $JMP(*dev, Reset);
-        g_Present ?: $JMP(*dev, Present);
+        g_Reset ?: JMP(*dev, Reset);
+        g_Present ?: JMP(*dev, Present);
     }
     return hr;
 }
