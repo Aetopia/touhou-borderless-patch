@@ -45,14 +45,14 @@ PVOID Process(PVOID src, PVOID dst)
     PVOID ptr = VirtualAlloc(NULL, sizeof jmp * 2, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
     jmp.ptr = (src + sizeof jmp) - (ptr + sizeof jmp * 2);
 
-    memcpy(ptr, src, sizeof jmp);
-    memcpy(ptr + sizeof jmp, &jmp, sizeof jmp);
+    __movsb(ptr, src, sizeof jmp);
+    __movsb(ptr + sizeof jmp, (PVOID)&jmp, sizeof jmp);
 
     DWORD flags = {};
     VirtualProtect(src, sizeof jmp, PAGE_EXECUTE_READWRITE, &flags);
 
     jmp.ptr = dst - (src + sizeof jmp);
-    memcpy(src, &jmp, sizeof jmp);
+    __movsb(src, (PVOID)&jmp, sizeof jmp);
 
     VirtualProtect(src, sizeof jmp, flags, &(DWORD){});
     FlushInstructionCache(GetCurrentProcess(), NULL, 0);
