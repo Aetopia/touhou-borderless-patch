@@ -4,9 +4,35 @@
 #include <libloaderapi.h>
 #include <processthreadsapi.h>
 
-#define IAT(fn) Module(#fn, (typeof(&fn))$##fn)
-#define VT(pv, fn) typeof(((pv)0)->lpVtbl->fn) g_##fn = {}
+#define FN(fn) {(volatile PVOID){fn}, $##fn}
+#define IAT(...) Module((PVOID[][2])__VA_ARGS__)
+
+#define VT(pv, fn) typeof(((pv){})->lpVtbl->fn) g_##fn = {}
 #define JMP(pv, fn) ((VOID)(g_##fn = Process((pv)->lpVtbl->fn, $##fn)))
+
+VOID Module(PVOID ptrs[][2])
+{
+    PVOID pv = GetModuleHandleW(NULL);
+    PIMAGE_NT_HEADERS nt = pv + ((PIMAGE_DOS_HEADER)pv)->e_lfanew;
+    IMAGE_DATA_DIRECTORY dd = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+
+    for (PIMAGE_IMPORT_DESCRIPTOR id = pv + dd.VirtualAddress; id->Name; id++)
+        for (PIMAGE_THUNK_DATA td = pv + id->FirstThunk; td->u1.Ordinal; td++)
+            for (PVOID(*ptr)[2] = ptrs; (*ptr)[0]; ptr++)
+            {
+                PVOID *fn = (PVOID)&td->u1.Function;
+
+                if (*fn != (*ptr)[0])
+                    continue;
+
+                DWORD flags = {};
+                VirtualProtect(fn, sizeof fn, PAGE_READWRITE, &flags);
+
+                *fn = (*ptr)[1];
+                VirtualProtect(fn, sizeof fn, flags, &(DWORD){});
+                break;
+            }
+}
 
 PVOID Process(PVOID src, PVOID dst)
 {
@@ -32,33 +58,4 @@ PVOID Process(PVOID src, PVOID dst)
     FlushInstructionCache(GetCurrentProcess(), NULL, 0);
 
     return ptr;
-}
-
-VOID Module(PSTR src, PVOID dst)
-{
-    PVOID base = GetModuleHandleW(NULL);
-    PIMAGE_NT_HEADERS headers = base + ((PIMAGE_DOS_HEADER)base)->e_lfanew;
-    IMAGE_DATA_DIRECTORY directory = headers->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
-
-    for (PIMAGE_IMPORT_DESCRIPTOR import = base + directory.VirtualAddress; import->Name; import++)
-    {
-        PIMAGE_THUNK_DATA address = base + import->FirstThunk;
-        PIMAGE_THUNK_DATA lookup = base + import->OriginalFirstThunk;
-
-        for (; lookup->u1.AddressOfData; lookup++, address++)
-        {
-            PIMAGE_IMPORT_BY_NAME function = base + lookup->u1.AddressOfData;
-            if (IMAGE_SNAP_BY_ORDINAL(lookup->u1.Ordinal) || strcmp(src, function->Name))
-                continue;
-
-            DWORD flags = {};
-            VirtualProtect(&address->u1.Function, sizeof dst, PAGE_EXECUTE_READWRITE, &flags);
-
-            address->u1.Function = (typeof(address->u1.Function))dst;
-            VirtualProtect(&address->u1.Function, sizeof dst, flags, &(DWORD){});
-
-            FlushInstructionCache(GetCurrentProcess(), NULL, 0);
-            break;
-        }
-    }
 }

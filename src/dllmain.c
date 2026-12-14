@@ -19,7 +19,7 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
         WCHAR path[MAX_PATH] = {};
         GetSystemDirectoryW(path, MAX_PATH);
 
-        HMODULE lib = LoadLibraryW(wcscat(path, L"/DINPUT8"));
+        HMODULE lib = LoadLibraryW(lstrcatW(path, L"/DINPUT8"));
         s_fn = (PVOID)GetProcAddress(lib, "DirectInput8Create");
     }
 
@@ -43,12 +43,15 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
         DisableThreadLibraryCalls(mod);
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
-        IAT(Sleep);
-        IAT(SetCursor);
-        IAT(ShowCursor);
-        IAT(EnableWindow);
-        IAT(EnumDisplaySettingsA);
-        IAT(EnumDisplaySettingsW);
+        IAT({
+            FN(Sleep),
+            FN(SetCursor),
+            FN(ShowCursor),
+            FN(EnableWindow),
+            FN(EnumDisplaySettingsA),
+            FN(EnumDisplaySettingsW),
+            {},
+        });
 
         LPDIRECT3D9 dx9 = Direct3DCreate9(D3D_SDK_VERSION);
         JMP(dx9, CreateDevice), dx9->lpVtbl->Release(dx9);
