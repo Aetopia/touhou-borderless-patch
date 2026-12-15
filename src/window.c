@@ -25,6 +25,11 @@ LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id,
     case WM_ERASEBKGND: {
         return DefWindowProcW(wnd, msg, wpm, lpm);
     }
+    case WM_DISPLAYCHANGE:
+    case WM_WINDOWPOSCHANGED: {
+        SetWindowPos(wnd, HWND_NOTOPMOST, 0, 0, 0, 0, data * SWP_NOSIZE | SWP_NOMOVE);
+        return 0;
+    }
     case WM_NCACTIVATE: {
         wpm = wnd == GetForegroundWindow(), lpm = 0;
         DefSubclassProc(wnd, WM_ACTIVATEAPP, wpm, lpm);
@@ -34,15 +39,6 @@ LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id,
         if (data || wnd != GetForegroundWindow())
             return DefWindowProcW(wnd, msg, wpm, lpm);
         return SetCursor(NULL), TRUE;
-    }
-    case WM_DISPLAYCHANGE: {
-        data ?: SetWindowPos(wnd, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOZORDER);
-        return 0;
-    }
-    case WM_WINDOWPOSCHANGED: {
-        if (WS_EX_TOPMOST & GetWindowLongW(wnd, GWL_EXSTYLE))
-            SetWindowPos(wnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-        return 0;
     }
     case WM_STYLECHANGING: {
         LPSTYLESTRUCT ws = (LPSTYLESTRUCT)lpm;
@@ -61,25 +57,25 @@ LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id,
         return 0;
     }
     case WM_WINDOWPOSCHANGING: {
-        PWINDOWPOS wp = (PWINDOWPOS)lpm;
         if (!data)
         {
             RECT rc = {};
             GetWindowRect(wnd, &rc);
 
+            PWINDOWPOS wp = (PVOID)lpm;
             INT w = rc.right - rc.left;
             INT h = rc.bottom - rc.top;
-
-            if (~wp->flags & SWP_NOMOVE)
-            {
-                rc.left = wp->x;
-                rc.top = wp->y;
-            }
 
             if (~wp->flags & SWP_NOSIZE)
             {
                 w = wp->cx;
                 h = wp->cy;
+            }
+
+            if (~wp->flags & SWP_NOMOVE)
+            {
+                rc.left = wp->x;
+                rc.top = wp->y;
             }
 
             rc.right = rc.left + w;
