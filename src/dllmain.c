@@ -1,8 +1,9 @@
 #include <dinput.h>
 
+#include "system.c"
 #include "graphics.c"
 
-VT(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
+$VT(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
 
 HRESULT WINAPI $SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
 {
@@ -30,7 +31,7 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
         LPDIRECTINPUTDEVICE8W dev = {};
 
         di8->lpVtbl->CreateDevice(di8, &GUID_SysMouseEm, &dev, NULL);
-        JMP(dev, SetCooperativeLevel), dev->lpVtbl->Release(dev);
+        $JMP(dev, SetCooperativeLevel), dev->lpVtbl->Release(dev);
     }
     return hr;
 }
@@ -42,18 +43,18 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
         DisableThreadLibraryCalls(mod);
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
-        IAT({
-            FN(Sleep),
-            FN(SetCursor),
-            FN(ShowCursor),
-            FN(EnableWindow),
-            FN(EnumDisplaySettingsA),
-            FN(EnumDisplaySettingsW),
+        $IAT({
+            $FN(Sleep),
+            $FN(SetCursor),
+            $FN(ShowCursor),
+            $FN(EnableWindow),
+            $FN(EnumDisplaySettingsA),
+            $FN(EnumDisplaySettingsW),
             {},
         });
 
         LPDIRECT3D9 dx9 = Direct3DCreate9(D3D_SDK_VERSION);
-        JMP(dx9, CreateDevice), dx9->lpVtbl->Release(dx9);
+        $JMP(dx9, CreateDevice), dx9->lpVtbl->Release(dx9);
     }
     return TRUE;
 }

@@ -3,13 +3,12 @@
 #include <d3d9.h>
 #include <realtimeapiset.h>
 
-#include "system.c"
 #include "window.c"
 #include "detours.c"
 
-VT(LPDIRECT3DDEVICE9, Reset);
-VT(LPDIRECT3D9, CreateDevice);
-VT(LPDIRECT3DDEVICE9, Present);
+$VT(LPDIRECT3DDEVICE9, Reset);
+$VT(LPDIRECT3D9, CreateDevice);
+$VT(LPDIRECT3DDEVICE9, Present);
 
 HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
@@ -57,10 +56,8 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     s_last = s_last < now ? now : s_last;
 
     while (now < s_last)
-    {
-        $Sleep(0);
         QueryInterruptTimePrecise(&now);
-    }
+
     return g_Present(this, NULL, &rc, NULL, NULL);
 }
 
@@ -91,8 +88,8 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
 
     if (SUCCEEDED(hr))
     {
-        g_Reset ?: JMP(*dev, Reset);
-        g_Present ?: JMP(*dev, Present);
+        g_Reset ?: $JMP(*dev, Reset);
+        g_Present ?: $JMP(*dev, Present);
     }
     return hr;
 }
