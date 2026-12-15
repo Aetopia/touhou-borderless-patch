@@ -10,6 +10,5 @@ i686-w64-mingw32-gcc.exe -DINITGUID -DWINVER=NTDDI_WIN10 ^
 -Wl,--kill-at,--gc-sections,--exclude-all-symbols ^
 -Wall -Werror -Wno-dll-attribute-on-redeclaration ^
 
--ld3d9 -lkernel32 -lonecore -lmingw32 ^
--s -Oz -shared -nostdlib -municode -mstackrealign ^
--e "DllMain" "dllmain.c" "obj\version.o" -o "bin\dinput8.dll"
+-s -Oz -shared -nostdlib -municode -mstackrealign -e "DllMain" ^
+-ld3d9 -lkernel32 -lonecore -lmingw32 "dllmain.c" "obj\version.o" -o "bin\dinput8.dll"

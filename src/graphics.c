@@ -3,9 +3,9 @@
 #include <d3d9.h>
 #include <realtimeapiset.h>
 
+#include "system.c"
 #include "window.c"
-#include "../detours.c"
-#include "../windows/kernel32.c"
+#include "detours.c"
 
 VT(LPDIRECT3DDEVICE9, Reset);
 VT(LPDIRECT3D9, CreateDevice);

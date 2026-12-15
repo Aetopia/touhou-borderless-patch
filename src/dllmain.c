@@ -1,7 +1,6 @@
 #include <dinput.h>
 
-#include "windows/user32.c"
-#include "touhou/graphics.c"
+#include "graphics.c"
 
 VT(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
 
