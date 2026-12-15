@@ -61,23 +61,42 @@ LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id,
         return 0;
     }
     case WM_WINDOWPOSCHANGING: {
-        MONITORINFO mi = {sizeof mi};
         PWINDOWPOS wp = (PWINDOWPOS)lpm;
+        if (!data)
+        {
+            RECT rc = {};
+            GetWindowRect(wnd, &rc);
 
-        if (data || !(~wp->flags & (SWP_NOMOVE | SWP_NOSIZE)))
-            return 0;
+            INT w = rc.right - rc.left;
+            INT h = rc.bottom - rc.top;
 
-        RECT rc = {wp->x, wp->y, wp->x + wp->cx, wp->y + wp->cy};
-        GetMonitorInfoW(MonitorFromRect(&rc, MONITOR_DEFAULTTONEAREST), &mi);
+            if (~wp->flags & SWP_NOMOVE)
+            {
+                rc.left = wp->x;
+                rc.top = wp->y;
+            }
 
-        wp->flags &= ~SWP_NOMOVE;
-        wp->flags &= ~SWP_NOSIZE;
+            if (~wp->flags & SWP_NOSIZE)
+            {
+                w = wp->cx;
+                h = wp->cy;
+            }
 
-        wp->x = mi.rcMonitor.left;
-        wp->y = mi.rcMonitor.top;
+            rc.right = rc.left + w;
+            rc.bottom = rc.top + h;
 
-        wp->cx = mi.rcMonitor.right - wp->x;
-        wp->cy = mi.rcMonitor.bottom - wp->y;
+            MONITORINFO mi = {sizeof mi};
+            GetMonitorInfoW(MonitorFromRect(&rc, MONITOR_DEFAULTTONEAREST), &mi);
+
+            wp->flags &= ~SWP_NOMOVE;
+            wp->flags &= ~SWP_NOSIZE;
+
+            wp->x = mi.rcMonitor.left;
+            wp->y = mi.rcMonitor.top;
+
+            wp->cx = mi.rcMonitor.right - wp->x;
+            wp->cy = mi.rcMonitor.bottom - wp->y;
+        }
         return 0;
     }
     }
