@@ -1,5 +1,9 @@
 # Touhou Borderless Patch
 
+> [!CAUTION]
+> - Untested against [WINE](https://www.winehq.org).
+> - Compatible with [thcrap](https://github.com/thpatch/thcrap).
+
 Adds resizable window & borderless fullscreen support to Touhou games.
 
 ## Games
