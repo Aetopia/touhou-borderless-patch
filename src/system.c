@@ -8,17 +8,18 @@
 VOID WINAPI $Sleep(DWORD ms)
 {
     static __thread HANDLE s_timer = {};
+    s_timer ?: (s_timer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS));
 
-    if (!s_timer)
+    ULONG64 now = {};
+    QueryInterruptTimePrecise(&now);
+
+    ULONG64 last = now + (ms ? ms * 1E4 : 1E3);
+
+    while (now < last)
     {
-        DWORD access = TIMER_ALL_ACCESS;
-        DWORD flags = CREATE_WAITABLE_TIMER_HIGH_RESOLUTION;
-        s_timer = CreateWaitableTimerExW(NULL, NULL, flags, access);
+        SetWaitableTimer(s_timer, (PVOID)(&(LONG64){-1E3}), 0, NULL, NULL, FALSE);
+        WaitForSingleObject(s_timer, INFINITE), QueryInterruptTimePrecise(&now);
     }
-
-    LARGE_INTEGER due = {.QuadPart = ms ? -1E4 * ms : -1E3};
-    SetWaitableTimer(s_timer, &due, 0, NULL, NULL, FALSE);
-    WaitForSingleObject(s_timer, INFINITE);
 }
 
 PVOID WINAPI $SetCursor(PVOID pv)
