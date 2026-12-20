@@ -1,6 +1,4 @@
 #include <dinput.h>
-
-#include "system.c"
 #include "graphics.c"
 
 $VT(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);

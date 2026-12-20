@@ -2,12 +2,24 @@
 
 #include <windef.h>
 #include <wingdi.h>
-#include <winuser.h>
+#include <winbase.h>
 #include <synchapi.h>
 
 VOID WINAPI $Sleep(DWORD ms)
 {
-    Sleep(!IsGUIThread(FALSE));
+    static __thread HANDLE s_timer = {};
+    s_timer ?: (s_timer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS));
+
+    ULONG64 now = {};
+    QueryInterruptTimePrecise(&now);
+
+    ULONG64 last = now + (ms ? ms * 1E4 : 1E3);
+
+    while (now < last)
+    {
+        SetWaitableTimer(s_timer, (PVOID)(&(LONG64){-1E3}), 0, NULL, NULL, FALSE);
+        WaitForSingleObject(s_timer, INFINITE), QueryInterruptTimePrecise(&now);
+    }
 }
 
 PVOID WINAPI $SetCursor(PVOID pv)

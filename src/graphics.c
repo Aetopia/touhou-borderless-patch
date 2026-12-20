@@ -1,8 +1,7 @@
 #pragma once
 
 #include <d3d9.h>
-#include <realtimeapiset.h>
-
+#include "system.c"
 #include "window.c"
 #include "detours.c"
 
@@ -56,8 +55,10 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     s_last = s_last < now ? now : s_last;
 
     while (now < s_last)
+    {
+        $Sleep(0);
         QueryInterruptTimePrecise(&now);
-
+    }
     return g_Present(this, NULL, &rc, NULL, NULL);
 }
 
