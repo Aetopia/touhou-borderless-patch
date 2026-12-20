@@ -27,6 +27,7 @@ Adds resizable window & borderless fullscreen support to Touhou games.
 |12|Undefined Fantastic Object|
 |15|Legacy of Lunatic Kingdom|
 |18|Unconnected Marketeers|
+|19|Unfinished Dream of All Living Ghost|
 |20|Fossilized Wonders|
 
 ### Showcase
