@@ -1,10 +1,20 @@
 # Touhou Borderless Patch
-
 Adds resizable window & borderless fullscreen support to Touhou games.
 
 ## Games
+> [!CAUTION]
+> The patch primarily targets Windows 10 & 11.
+> - [WINE](https://www.winehq.org/) & [Proton](https://github.com/ValveSoftware/Proton) are untested & may not work.
+> - Fully compatible with a vanilla install of [thcrap](https://github.com/thpatch/thcrap).
+>
+> For games prior to Touhou 10, please use [d3d8to9](https://github.com/crosire/d3d8to9/releases/latest).
+> - Improves compatibility on modern systems.
+> - Allows the patch to function with these games.
+>
+> [DXVK](https://github.com/doitsujin/dxvk) & [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2) are not supported.
+
 > [!TIP]
-> This patch might work with other entires!
+> The patch might work with other games!
 > - This list shows games that are confirmed to work.
 > - Feel free to test it with other games & report back!
 
@@ -19,11 +29,6 @@ Adds resizable window & borderless fullscreen support to Touhou games.
 |18|Unconnected Marketeers|
 |20|Fossilized Wonders|
 
-> [!CAUTION]
-> For games prior to Touhou 10, please install [d3d8to9](https://github.com/crosire/d3d8to9/releases/latest).
-> - This will improve compatibility on modern systems.
-> - This will allow the patch to function with these games.
-
 ### Showcase
 https://github.com/user-attachments/assets/9d57d8a5-3f28-4521-9ebc-fdd175e5f498
 
@@ -32,17 +37,14 @@ https://github.com/user-attachments/assets/9d57d8a5-3f28-4521-9ebc-fdd175e5f498
 > The games are now [DPI aware](https://learn.microsoft.com/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows#dpi-awareness-mode) to avoid bitmap stretching.
 
 #### For all Touhou games:
-
 - The presentation rate is constrained to 60 Hz.
 - DirectInput no longer [blocks](https://learn.microsoft.com/previous-versions/windows/desktop/ee417921(v=vs.85)) the Windows key.
 
 #### For Touhou 18 & later:
-
 - The queried display resolution is spoofed.
 - The inbox borderless windowed is overridden.
 
 ## Usage
-
 > [!IMPORTANT]
 > The patch will promote screen modes as follows:
 > |Game|→|Patch|
@@ -54,7 +56,7 @@ https://github.com/user-attachments/assets/9d57d8a5-3f28-4521-9ebc-fdd175e5f498
 
 - [Download](https://github.com/Aetopia/touhou-borderless-patch/releases/latest) the latest release of the patch.
 - Locate a supported game on your system.
-- Place `dinput8.dll` in the game's install folder.
+- Place `dinput8.dll` in a game's install folder.
 
 ## Build
 - Install [MinGW](https://www.mingw-w64.org) (x86 + UCRT).
