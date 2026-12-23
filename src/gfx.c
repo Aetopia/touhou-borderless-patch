@@ -1,7 +1,6 @@
 #pragma once
 
 #include <d3d9.h>
-
 #include "mem.c"
 #include "wnd.c"
 
@@ -34,12 +33,12 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     GetClientRect(cp.hFocusWindow, &rc);
 
     INT w = rc.right;
-    INT h = MulDiv(w, 3, 4);
+    INT h = (w * 3) / 4;
 
     if (h > rc.bottom)
     {
         h = rc.bottom;
-        w = MulDiv(h, 4, 3);
+        w = (h * 4) / 3;
     }
 
     rc.left = (rc.right - w) / 2;
@@ -51,7 +50,7 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     ULONG64 now = {};
     QueryInterruptTimePrecise(&now);
 
-    s_last = (s_last ?: now) + 1E7 / 60;
+    s_last = (s_last ?: now) + 166666;
     s_last = s_last < now ? now : s_last;
 
     while (now < s_last)
