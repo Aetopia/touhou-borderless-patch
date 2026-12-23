@@ -67,17 +67,18 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
 {
     SetWindowSubclass(wnd, $WndProc, 0, pp->Windowed);
 
-    SendMessageW(wnd, WM_NCACTIVATE, 0, 0);
-    SetCursor(LoadCursorW(NULL, IDC_WAIT));
-
-    SetWindowLongW(wnd, GWL_EXSTYLE, 0);
+    SetWindowLongW(wnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
     SetWindowLongW(wnd, GWL_STYLE, GetWindowLongW(wnd, GWL_STYLE));
 
     SetClassLongW(wnd, GCL_STYLE, CS_VREDRAW | CS_HREDRAW);
     SetClassLongW(wnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
 
+    UINT swp = SWP_DRAWFRAME | SWP_SHOWWINDOW;
+    swp |= pp->Windowed * (SWP_NOSIZE | SWP_NOMOVE);
+    SetWindowPos(wnd, NULL, 0, 0, 0, 0, swp);
+
     RedrawWindow(wnd, NULL, NULL, RDW_ERASE | RDW_ERASENOW | RDW_INVALIDATE);
-    SetWindowPos(wnd, NULL, 0, 0, 0, 0, pp->Windowed * (SWP_NOMOVE | SWP_NOSIZE) | SWP_DRAWFRAME | SWP_SHOWWINDOW);
+    SendMessageW(wnd, WM_NCACTIVATE, 0, 0), SetCursor(LoadCursorW(NULL, IDC_WAIT));
 
     D3DPRESENT_PARAMETERS cp = *pp;
     cp.Windowed = TRUE, cp.SwapEffect = D3DSWAPEFFECT_COPY;

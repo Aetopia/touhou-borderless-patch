@@ -49,7 +49,7 @@ LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id,
             break;
         }
         case GWL_STYLE: {
-            ws->styleNew = WS_VISIBLE & ws->styleNew;
+            ws->styleNew = ws->styleNew & WS_VISIBLE;
             ws->styleNew |= data ? WS_TILEDWINDOW : WS_POPUP;
             break;
         }
@@ -84,8 +84,8 @@ LRESULT WINAPI $WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id,
             MONITORINFO mi = {sizeof mi};
             GetMonitorInfoW(MonitorFromRect(&rc, MONITOR_DEFAULTTONEAREST), &mi);
 
-            wp->flags &= ~SWP_NOMOVE;
             wp->flags &= ~SWP_NOSIZE;
+            wp->flags &= ~SWP_NOMOVE;
 
             wp->x = mi.rcMonitor.left;
             wp->y = mi.rcMonitor.top;
