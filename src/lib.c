@@ -1,5 +1,5 @@
+#include "gfx.c"
 #include <dinput.h>
-#include "graphics.c"
 
 $VT(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
 
@@ -34,11 +34,11 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
     return hr;
 }
 
-BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
+BOOL WINAPI DllMain(HMODULE lib, DWORD rsn, PVOID pv)
 {
     if (rsn == DLL_PROCESS_ATTACH)
     {
-        DisableThreadLibraryCalls(mod);
+        DisableThreadLibraryCalls(lib);
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         $IAT({

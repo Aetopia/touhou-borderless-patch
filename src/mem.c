@@ -4,11 +4,11 @@
 #include <libloaderapi.h>
 #include <processthreadsapi.h>
 
-#define $FN(fn) {(volatile PVOID){fn}, $##fn}
+#define $FN(F) {(volatile PVOID){F}, $##F}
 #define $IAT(...) IAT((PVOID[][2])__VA_ARGS__)
 
-#define $VT(pv, fn) typeof(((pv){})->lpVtbl->fn) g_##fn = {}
-#define $JMP(pv, fn) ((VOID)(g_##fn = JMP((pv)->lpVtbl->fn, $##fn)))
+#define $VT(T, F) typeof(((T){})->lpVtbl->F) g_##F = {}
+#define $JMP(O, F) ((VOID)(g_##F = JMP((O)->lpVtbl->F, $##F)))
 
 VOID IAT(PVOID ptrs[][2])
 {
