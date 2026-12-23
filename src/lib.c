@@ -1,5 +1,7 @@
-#include "gfx.c"
 #include <dinput.h>
+
+#include "gfx.c"
+#include "sys.c"
 
 $VT(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
 
@@ -42,7 +44,6 @@ BOOL WINAPI DllMain(HMODULE lib, DWORD rsn, PVOID pv)
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         $IAT({
-            $FN(Sleep),
             $FN(SetCursor),
             $FN(ShowCursor),
             $FN(EnableWindow),

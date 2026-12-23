@@ -1,9 +1,9 @@
 #pragma once
 
-#include "mem.c"
-#include "sys.c"
-#include "wnd.c"
 #include <d3d9.h>
+
+#include "mem.c"
+#include "wnd.c"
 
 $VT(LPDIRECT3DDEVICE9, Reset);
 $VT(LPDIRECT3D9, CreateDevice);
@@ -55,10 +55,8 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     s_last = s_last < now ? now : s_last;
 
     while (now < s_last)
-    {
-        $Sleep(0);
         QueryInterruptTimePrecise(&now);
-    }
+
     return g_Present(this, NULL, &rc, NULL, NULL);
 }
 

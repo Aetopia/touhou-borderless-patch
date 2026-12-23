@@ -1,6 +1,6 @@
 @echo off
-cd "%~dp0" & cd "src"
 
+cd "%~dp0" & cd "src"
 rd /q /s "bin" & md "bin"
 rd /q /s "obj" & md "obj"
 
@@ -10,6 +10,6 @@ i686-w64-mingw32-gcc.exe -DINITGUID -DWINVER=NTDDI_WIN10 ^
 -Wl,--kill-at,--gc-sections,--exclude-all-symbols ^
 -Wall -Werror -Wno-dll-attribute-on-redeclaration ^
 
--ld3d9 -lkernel32 -lonecore -lmingw32 ^
+-ld3d9 -lonecore ^
 -s -Oz -shared -nostdlib -municode -mstackrealign ^
 -e "DllMain" "lib.c" "obj\ver.o" -o "bin\dinput8.dll"
