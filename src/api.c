@@ -1,14 +1,31 @@
 #pragma once
 
+#include <shlwapi.h>
 #include <memoryapi.h>
+#include <sysinfoapi.h>
 #include <libloaderapi.h>
 #include <processthreadsapi.h>
+
+#define LOAD(dll, ptr) ((typeof(&ptr))Load(L## #dll, #ptr))
 
 #define FN(ptr) {(volatile PVOID){ptr}, $##ptr}
 #define STUB(...) Stub((PVOID[][2])__VA_ARGS__)
 
 #define VT(obj, ptr) typeof(((obj){})->lpVtbl->ptr) g_##ptr = {}
 #define JUMP(obj, ptr) ((VOID)(g_##ptr ?: (g_##ptr = Jump((obj)->lpVtbl->ptr, $##ptr))))
+
+PVOID Load(PWSTR dll, PVOID ptr)
+{
+    WCHAR lib[MAX_PATH] = {};
+
+    GetSystemDirectoryW(lib, MAX_PATH);
+    PathCombineW(lib, lib, dll);
+
+    HMODULE mod = GetModuleHandleW(lib);
+    mod ?: (mod = LoadLibraryW(lib));
+
+    return GetProcAddress(mod, ptr);
+}
 
 VOID Stub(PVOID ptr[][2])
 {

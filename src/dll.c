@@ -1,39 +1,6 @@
 #include <dinput.h>
 #include "gfx.c"
 
-VT(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
-
-HRESULT WINAPI $SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
-{
-    return g_SetCooperativeLevel(this, wnd, flags & ~DISCL_NOWINKEY);
-}
-
-__declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, REFIID iid, PVOID *obj, LPUNKNOWN unk)
-{
-    static typeof(&DirectInput8Create) s_fn = {};
-
-    if (!s_fn)
-    {
-        WCHAR path[MAX_PATH] = {};
-        GetSystemDirectoryW(path, MAX_PATH);
-
-        HMODULE lib = LoadLibraryW(lstrcatW(path, L"/DINPUT8"));
-        s_fn = (PVOID)GetProcAddress(lib, "DirectInput8Create");
-    }
-
-    HRESULT hr = s_fn(mod, ver, iid, obj, unk);
-
-    if (SUCCEEDED(hr) && !g_SetCooperativeLevel)
-    {
-        LPDIRECTINPUT8 di8 = *obj;
-        LPDIRECTINPUTDEVICE8W dev = {};
-
-        di8->lpVtbl->CreateDevice(di8, &GUID_SysMouseEm, &dev, NULL);
-        JUMP(dev, SetCooperativeLevel), dev->lpVtbl->Release(dev);
-    }
-    return hr;
-}
-
 PVOID WINAPI $SetCursor(PVOID pv)
 {
     return NULL;
@@ -63,6 +30,18 @@ BOOL WINAPI $EnumDisplaySettingsW(PVOID pv, DWORD idx, PDEVMODEW dm)
     return TRUE;
 }
 
+VT(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
+
+HRESULT WINAPI $SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
+{
+    return g_SetCooperativeLevel(this, wnd, flags & ~DISCL_NOWINKEY);
+}
+
+__declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, REFIID iid, PVOID *obj, LPUNKNOWN ptr)
+{
+    return LOAD(DINPUT8, DirectInput8Create)(mod, ver, iid, obj, ptr);
+}
+
 BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
 {
     if (rsn == DLL_PROCESS_ATTACH)
@@ -79,8 +58,17 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
             {},
         });
 
-        LPDIRECT3D9 dx9 = Direct3DCreate9(D3D_SDK_VERSION);
+        LPDIRECT3D9 dx9 = LOAD(D3D9, Direct3DCreate9)(D3D_SDK_VERSION);
         JUMP(dx9, CreateDevice), dx9->lpVtbl->Release(dx9);
+
+        LPDIRECTINPUT8W di8 = {};
+        DirectInput8Create(mod, DIRECTINPUT_VERSION, &IID_IDirectInput8W, (PVOID)&di8, NULL);
+
+        LPDIRECTINPUTDEVICE8W dev = {};
+        di8->lpVtbl->CreateDevice(di8, &GUID_SysMouse, &dev, NULL);
+
+        JUMP(dev, SetCooperativeLevel);
+        dev->lpVtbl->Release(dev), di8->lpVtbl->Release(di8);
     }
     return TRUE;
 }
