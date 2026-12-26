@@ -4,13 +4,13 @@
 #include <libloaderapi.h>
 #include <processthreadsapi.h>
 
-#define $FN(F) {(volatile PVOID){F}, $##F}
-#define $IAT(...) IAT((PVOID[][2])__VA_ARGS__)
+#define HK(F) {(volatile PVOID){F}, $##F}
+#define HOOK(...) Hook((PVOID[][2])__VA_ARGS__)
 
-#define $VT(T, F) typeof(((T){})->lpVtbl->F) g_##F = {}
-#define $JMP(O, F) ((VOID)(g_##F = JMP((O)->lpVtbl->F, $##F)))
+#define VT(T, F) typeof(((T){})->lpVtbl->F) g_##F = {}
+#define VTBL(O, F) ((VOID)(g_##F ?: (g_##F = Jump((O)->lpVtbl->F, $##F))))
 
-VOID IAT(PVOID ptrs[][2])
+VOID Hook(PVOID ptrs[][2])
 {
     PVOID pv = GetModuleHandleW(NULL);
     PIMAGE_NT_HEADERS nt = pv + ((PIMAGE_DOS_HEADER)pv)->e_lfanew;
@@ -34,7 +34,7 @@ VOID IAT(PVOID ptrs[][2])
             }
 }
 
-PVOID JMP(PVOID src, PVOID dst)
+PVOID Jump(PVOID src, PVOID dst)
 {
     struct __attribute((packed))
     {

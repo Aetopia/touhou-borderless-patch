@@ -1,12 +1,12 @@
 #pragma once
 
 #include <d3d9.h>
-#include "mem.c"
+#include "api.c"
 #include "wnd.c"
 
-$VT(LPDIRECT3DDEVICE9, Reset);
-$VT(LPDIRECT3D9, CreateDevice);
-$VT(LPDIRECT3DDEVICE9, Present);
+VT(LPDIRECT3DDEVICE9, Reset);
+VT(LPDIRECT3D9, CreateDevice);
+VT(LPDIRECT3DDEVICE9, Present);
 
 HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
@@ -87,8 +87,8 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
 
     if (SUCCEEDED(hr))
     {
-        g_Reset ?: $JMP(*dev, Reset);
-        g_Present ?: $JMP(*dev, Present);
+        VTBL(*dev, Reset);
+        VTBL(*dev, Present);
     }
     return hr;
 }
