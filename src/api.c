@@ -4,11 +4,13 @@
 #include <libloaderapi.h>
 #include <processthreadsapi.h>
 
-#define HK(F) {(volatile PVOID){F}, $##F}
+#define HK(ptr) {(volatile PVOID){ptr}, $##ptr}
 #define HOOK(...) Hook((PVOID[][2])__VA_ARGS__)
 
-#define VT(T, F) typeof(((T){})->lpVtbl->F) g_##F = {}
-#define VTBL(O, F) ((VOID)(g_##F ?: (g_##F = Jump((O)->lpVtbl->F, $##F))))
+#define VT(obj, ptr) typeof(((obj){})->lpVtbl->ptr) g_##ptr = {}
+#define VTBL(obj, ptr) ((VOID)(g_##ptr ?: (g_##ptr = Jump((obj)->lpVtbl->ptr, $##ptr))))
+
+#define LOAD(lib, ptr) ((typeof(&ptr))GetProcAddress(LoadLibraryW(lib), #ptr))
 
 VOID Hook(PVOID ptrs[][2])
 {

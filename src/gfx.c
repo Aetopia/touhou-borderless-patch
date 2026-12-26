@@ -1,12 +1,11 @@
 #pragma once
 
 #include <d3d9.h>
+
 #include "api.c"
 #include "wnd.c"
 
 VT(LPDIRECT3DDEVICE9, Reset);
-VT(LPDIRECT3D9, CreateDevice);
-VT(LPDIRECT3DDEVICE9, Present);
 
 HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
@@ -22,10 +21,10 @@ HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
     return g_Reset(this, &rp);
 }
 
+VT(LPDIRECT3DDEVICE9, Present);
+
 HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, PVOID rgn)
 {
-    static ULONG64 s_last = {};
-
     D3DDEVICE_CREATION_PARAMETERS cp = {};
     this->lpVtbl->GetCreationParameters(this, &cp);
 
@@ -50,14 +49,17 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     ULONG64 now = {};
     QueryInterruptTimePrecise(&now);
 
+    static ULONG64 s_last = {};
     s_last = (s_last ?: now) + 166666;
     s_last = s_last < now ? now : s_last;
 
     while (now < s_last)
-        QueryInterruptTimePrecise(&now);
-
+        QueryInterruptTimePrecise(&now);   
+     
     return g_Present(this, NULL, &rc, NULL, NULL);
 }
+
+VT(LPDIRECT3D9, CreateDevice);
 
 HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
                              LPDIRECT3DDEVICE9 *dev)
