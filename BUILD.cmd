@@ -14,4 +14,4 @@ i686-w64-mingw32-gcc.exe -DINITGUID -DWINVER=NTDDI_WIN10 ^
 -mdll -municode -mstackrealign ^
 
 -ld3d9 -lonecore "obj\ver.o" ^
-"lib.c" -o "bin\dinput8.dll"
+"dll.c" -o "bin\dinput8.dll"

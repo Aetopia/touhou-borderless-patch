@@ -4,37 +4,36 @@
 #include <libloaderapi.h>
 #include <processthreadsapi.h>
 
-#define $FN(F) {(volatile PVOID){F}, $##F}
-#define $IAT(...) IAT((PVOID[][2])__VA_ARGS__)
+#define FN(ptr) {(volatile PVOID){ptr}, $##ptr}
+#define STUB(...) Stub((PVOID[][2])__VA_ARGS__)
 
-#define $VT(T, F) typeof(((T){})->lpVtbl->F) g_##F = {}
-#define $JMP(O, F) ((VOID)(g_##F = JMP((O)->lpVtbl->F, $##F)))
+#define VT(obj, ptr) typeof(((obj){})->lpVtbl->ptr) g_##ptr = {}
+#define JUMP(obj, ptr) ((VOID)(g_##ptr ?: (g_##ptr = Jump((obj)->lpVtbl->ptr, $##ptr))))
 
-VOID IAT(PVOID ptrs[][2])
+VOID Stub(PVOID ptr[][2])
 {
-    PVOID pv = GetModuleHandleW(NULL);
-    PIMAGE_NT_HEADERS nt = pv + ((PIMAGE_DOS_HEADER)pv)->e_lfanew;
-    IMAGE_DATA_DIRECTORY dd = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    PVOID mod = GetModuleHandleW(NULL);
+    PIMAGE_NT_HEADERS new = mod + ((PIMAGE_DOS_HEADER)mod)->e_lfanew;
+    IMAGE_DATA_DIRECTORY dir = new->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
 
-    for (PIMAGE_IMPORT_DESCRIPTOR id = pv + dd.VirtualAddress; id->Name; id++)
-        for (PIMAGE_THUNK_DATA td = pv + id->FirstThunk; td->u1.Ordinal; td++)
-            for (PVOID(*ptr)[2] = ptrs; (*ptr)[0]; ptr++)
+    for (PIMAGE_IMPORT_DESCRIPTOR imp = mod + dir.VirtualAddress; imp->Name; imp++)
+        for (PIMAGE_THUNK_DATA iat = mod + imp->FirstThunk; iat->u1.Ordinal; iat++)
+            for (PVOID(*pv)[2] = ptr; (*pv)[0]; pv++)
             {
-                PVOID *fn = (PVOID)&td->u1.Function;
-
-                if (*fn != (*ptr)[0])
+                PVOID *fn = (PVOID)&iat->u1.Function;
+                if (*fn != (*pv)[0])
                     continue;
 
                 DWORD flags = {};
                 VirtualProtect(fn, sizeof fn, PAGE_READWRITE, &flags);
 
-                *fn = (*ptr)[1];
+                *fn = (*pv)[1];
                 VirtualProtect(fn, sizeof fn, flags, &(DWORD){});
                 break;
             }
 }
 
-PVOID JMP(PVOID src, PVOID dst)
+PVOID Jump(PVOID src, PVOID dst)
 {
     struct __attribute((packed))
     {
