@@ -1,8 +1,6 @@
 #pragma once
 
 #include <d3d9.h>
-#include <synchapi.h>
-
 #include "api.c"
 #include "wnd.c"
 
@@ -90,11 +88,8 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
 
     if (SUCCEEDED(hr))
     {
-        static SRWLOCK s_lock = {};
-        AcquireSRWLockExclusive(&s_lock);
-
-        JUMP(*dev, Reset), JUMP(*dev, Present);
-        ReleaseSRWLockExclusive(&s_lock);
+        JUMP(*dev, Reset);
+        JUMP(*dev, Present);
     }
     return hr;
 }
