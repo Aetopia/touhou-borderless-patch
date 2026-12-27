@@ -44,15 +44,10 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
 
 BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
 {
-    switch (rsn)
+    if (rsn == DLL_PROCESS_ATTACH)
     {
-    case DLL_THREAD_ATTACH: {
+        DisableThreadLibraryCalls(mod);
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-        break;
-    }
-    case DLL_PROCESS_ATTACH: {
-        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         STUB({
             FN(SetCursor),
@@ -74,8 +69,6 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
 
         JUMP(dev, SetCooperativeLevel);
         dev->lpVtbl->Release(dev), di8->lpVtbl->Release(di8);
-        break;
-    }
     }
     return TRUE;
 }

@@ -14,7 +14,7 @@
 #define VT(obj, ptr) typeof(((obj){})->lpVtbl->ptr) g_##ptr = {}
 #define JUMP(obj, ptr) ((VOID)(g_##ptr ?: (g_##ptr = Jump((obj)->lpVtbl->ptr, $##ptr))))
 
-PVOID Load(PWSTR dll, PVOID ptr)
+PVOID Load(PWSTR dll, PSTR ptr)
 {
     WCHAR lib[MAX_PATH] = {};
 
