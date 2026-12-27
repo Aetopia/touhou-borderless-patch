@@ -39,7 +39,9 @@ HRESULT WINAPI $SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
 
 __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, REFIID iid, PVOID *obj, LPUNKNOWN ptr)
 {
-    return LOAD(DINPUT8, DirectInput8Create)(mod, ver, iid, obj, ptr);
+    static typeof(&DirectInput8Create) s_fn = {};
+    s_fn ?: (s_fn = LOAD(DINPUT8, DirectInput8Create));
+    return s_fn(mod, ver, iid, obj, ptr);
 }
 
 BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
