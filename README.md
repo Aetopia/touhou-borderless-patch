@@ -3,7 +3,7 @@ Adds resizable window & borderless fullscreen support to Touhou games.
 
 ## Games
 > [!CAUTION]
-> The patch primarily targets Windows 10 & 11.
+> The patch primarily targets Windows 10 & above.
 > - [WINE](https://www.winehq.org/) & [Proton](https://github.com/ValveSoftware/Proton) are untested & may not work.
 > - Fully compatible with a vanilla install of [thcrap](https://github.com/thpatch/thcrap).
 >

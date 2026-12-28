@@ -24,6 +24,8 @@ VT(LPDIRECT3DDEVICE9, Present);
 
 HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, PVOID rgn)
 {
+    static ULONG64 s_last = {};
+
     D3DDEVICE_CREATION_PARAMETERS cp = {};
     this->lpVtbl->GetCreationParameters(this, &cp);
 
@@ -48,8 +50,7 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     ULONG64 now = {};
     QueryInterruptTimePrecise(&now);
 
-    static ULONG64 s_last = {};
-    s_last = (s_last ?: now) + 166666;
+    s_last = (s_last ?: now) + 1E7 / 60;
     s_last = s_last < now ? now : s_last;
 
     while (now < s_last)
