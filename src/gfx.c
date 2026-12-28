@@ -76,8 +76,10 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
     swp |= pp->Windowed * (SWP_NOSIZE | SWP_NOMOVE);
     SetWindowPos(wnd, NULL, 0, 0, 0, 0, swp);
 
+    SendMessageW(wnd, WM_NCACTIVATE, 0, 0);
+    SetCursor(LoadCursorW(NULL, IDC_WAIT));
+
     RedrawWindow(wnd, NULL, NULL, RDW_ERASE | RDW_ERASENOW | RDW_INVALIDATE);
-    SendMessageW(wnd, WM_NCACTIVATE, 0, 0), SetCursor(LoadCursorW(NULL, IDC_WAIT));
 
     D3DPRESENT_PARAMETERS cp = *pp;
     cp.Windowed = TRUE, cp.SwapEffect = D3DSWAPEFFECT_COPY;
