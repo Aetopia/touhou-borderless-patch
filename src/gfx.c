@@ -64,6 +64,8 @@ VT(LPDIRECT3D9, CreateDevice);
 HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
                              LPDIRECT3DDEVICE9 *dev)
 {
+    static SRWLOCK s_lock = {};
+
     SetWindowSubclass(wnd, $WndProc, 0, pp->Windowed);
 
     SetWindowLongW(wnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
@@ -91,8 +93,9 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
 
     if (SUCCEEDED(hr))
     {
-        JUMP(*dev, Reset);
-        JUMP(*dev, Present);
+        AcquireSRWLockExclusive(&s_lock);
+        JUMP(*dev, Reset), JUMP(*dev, Present);
+        ReleaseSRWLockExclusive(&s_lock);
     }
     return hr;
 }
