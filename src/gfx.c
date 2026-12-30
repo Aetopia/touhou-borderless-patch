@@ -10,7 +10,7 @@ HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
 {
     D3DDEVICE_CREATION_PARAMETERS cp = {};
     this->lpVtbl->GetCreationParameters(this, &cp);
-    SetWindowSubclass(cp.hFocusWindow, $WndProc, 0, pp->Windowed);
+    SetWindowSubclass(cp.hFocusWindow, WndProc, 0, pp->Windowed);
 
     D3DPRESENT_PARAMETERS rp = *pp;
     rp.Windowed = TRUE, rp.SwapEffect = D3DSWAPEFFECT_COPY;
@@ -66,7 +66,7 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
 {
     static SRWLOCK s_lock = {};
 
-    SetWindowSubclass(wnd, $WndProc, 0, pp->Windowed);
+    SetWindowSubclass(wnd, WndProc, 0, pp->Windowed);
 
     SetWindowLongW(wnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
     SetWindowLongW(wnd, GWL_STYLE, GetWindowLongW(wnd, GWL_STYLE));
