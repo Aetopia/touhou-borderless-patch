@@ -6,13 +6,14 @@
 
 VT(LPDIRECT3DDEVICE9, Reset);
 
-HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, D3DPRESENT_PARAMETERS *pp)
+HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, PVOID pp)
 {
     D3DDEVICE_CREATION_PARAMETERS cp = {};
-    this->lpVtbl->GetCreationParameters(this, &cp);
-    SetWindowSubclass(cp.hFocusWindow, WndProc, 0, pp->Windowed);
+    D3DPRESENT_PARAMETERS rp = *(typeof(&rp))pp;
 
-    D3DPRESENT_PARAMETERS rp = *pp;
+    this->lpVtbl->GetCreationParameters(this, &cp);
+    SetWindowSubclass(cp.hFocusWindow, WndProc, 0, rp.Windowed);
+
     rp.Windowed = TRUE, rp.SwapEffect = D3DSWAPEFFECT_COPY;
     rp.BackBufferCount = rp.FullScreen_RefreshRateInHz = 0;
     rp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
@@ -61,12 +62,12 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
 
 VT(LPDIRECT3D9, CreateDevice);
 
-HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, D3DPRESENT_PARAMETERS *pp,
-                             LPDIRECT3DDEVICE9 *dev)
+HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, PVOID pp, PVOID dev)
 {
     static SRWLOCK s_lock = {};
 
-    SetWindowSubclass(wnd, WndProc, 0, pp->Windowed);
+    D3DPRESENT_PARAMETERS cp = *(typeof(&cp))pp;
+    SetWindowSubclass(wnd, WndProc, 0, cp.Windowed);
 
     SetWindowLongW(wnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
     SetWindowLongW(wnd, GWL_STYLE, GetWindowLongW(wnd, GWL_STYLE));
@@ -75,7 +76,7 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
     SetClassLongW(wnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
 
     UINT swp = SWP_DRAWFRAME | SWP_SHOWWINDOW;
-    swp |= pp->Windowed * (SWP_NOSIZE | SWP_NOMOVE);
+    swp |= cp.Windowed * (SWP_NOSIZE | SWP_NOMOVE);
     SetWindowPos(wnd, NULL, 0, 0, 0, 0, swp);
 
     SendMessageW(wnd, WM_NCACTIVATE, 0, 0);
@@ -83,7 +84,6 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
 
     RedrawWindow(wnd, NULL, NULL, RDW_ERASE | RDW_ERASENOW | RDW_INVALIDATE);
 
-    D3DPRESENT_PARAMETERS cp = *pp;
     cp.Windowed = TRUE, cp.SwapEffect = D3DSWAPEFFECT_COPY;
     cp.BackBufferCount = cp.FullScreen_RefreshRateInHz = 0;
     cp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
@@ -94,7 +94,8 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
     if (SUCCEEDED(hr))
     {
         AcquireSRWLockExclusive(&s_lock);
-        JUMP(*dev, Reset), JUMP(*dev, Present);
+        JUMP(*(LPDIRECT3DDEVICE9 *)dev, Reset);
+        JUMP(*(LPDIRECT3DDEVICE9 *)dev, Present);
         ReleaseSRWLockExclusive(&s_lock);
     }
     return hr;
