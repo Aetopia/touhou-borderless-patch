@@ -1,6 +1,8 @@
 #pragma once
 
+#include <windows.h>
 #include <d3d9.h>
+
 #include "api.c"
 #include "wnd.c"
 

@@ -1,10 +1,7 @@
 #pragma once
 
+#include <windows.h>
 #include <shlwapi.h>
-#include <memoryapi.h>
-#include <sysinfoapi.h>
-#include <libloaderapi.h>
-#include <processthreadsapi.h>
 
 #define LOAD(dll, ptr) ((typeof(&ptr))Load(L## #dll, #ptr))
 

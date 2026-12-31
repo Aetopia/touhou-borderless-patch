@@ -1,4 +1,6 @@
+#include <windows.h>
 #include <dinput.h>
+
 #include "gfx.c"
 
 PVOID WINAPI h_SetCursor(PVOID pv)

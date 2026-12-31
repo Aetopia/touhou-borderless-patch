@@ -1,7 +1,6 @@
 #pragma once
 
-#include <windef.h>
-#include <winuser.h>
+#include <windows.h>
 #include <commctrl.h>
 
 LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, DWORD_PTR data)
