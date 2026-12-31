@@ -1,29 +1,29 @@
 #include <dinput.h>
 #include "gfx.c"
 
-PVOID WINAPI $SetCursor(PVOID pv)
+PVOID WINAPI h_SetCursor(PVOID pv)
 {
     return NULL;
 }
 
-INT WINAPI $ShowCursor(BOOL flag)
+INT WINAPI h_ShowCursor(BOOL flag)
 {
     return flag ? 1 : -1;
 }
 
-BOOL WINAPI $EnableWindow(HWND wnd, BOOL flag)
+BOOL WINAPI h_EnableWindow(HWND wnd, BOOL flag)
 {
     return TRUE;
 }
 
-BOOL WINAPI $EnumDisplaySettingsA(PVOID pv, DWORD idx, PDEVMODEA dm)
+BOOL WINAPI h_EnumDisplaySettingsA(PVOID pv, DWORD idx, PDEVMODEA dm)
 {
     dm->dmPelsWidth = 1280;
     dm->dmPelsHeight = 960;
     return TRUE;
 }
 
-BOOL WINAPI $EnumDisplaySettingsW(PVOID pv, DWORD idx, PDEVMODEW dm)
+BOOL WINAPI h_EnumDisplaySettingsW(PVOID pv, DWORD idx, PDEVMODEW dm)
 {
     dm->dmPelsWidth = 1280;
     dm->dmPelsHeight = 960;
@@ -32,15 +32,15 @@ BOOL WINAPI $EnumDisplaySettingsW(PVOID pv, DWORD idx, PDEVMODEW dm)
 
 VT(LPDIRECTINPUTDEVICE8W, SetCooperativeLevel);
 
-HRESULT WINAPI $SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
+HRESULT WINAPI h_SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
 {
-    return g_SetCooperativeLevel(this, wnd, flags & ~DISCL_NOWINKEY);
+    return o_SetCooperativeLevel(this, wnd, flags & ~DISCL_NOWINKEY);
 }
 
 __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, REFIID iid, PVOID *obj, LPUNKNOWN ptr)
 {
     static typeof(&DirectInput8Create) s_fn = {};
-    s_fn ?: (s_fn = LOAD(DINPUT8, DirectInput8Create));
+    s_fn ? 0 : (s_fn = LOAD(DINPUT8, DirectInput8Create));
     return s_fn(mod, ver, iid, obj, ptr);
 }
 

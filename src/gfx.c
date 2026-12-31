@@ -6,7 +6,7 @@
 
 VT(LPDIRECT3DDEVICE9, Reset);
 
-HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, PVOID pp)
+HRESULT WINAPI h_Reset(LPDIRECT3DDEVICE9 this, PVOID pp)
 {
     D3DDEVICE_CREATION_PARAMETERS cp = {};
     D3DPRESENT_PARAMETERS rp = *(typeof(&rp))pp;
@@ -18,12 +18,12 @@ HRESULT WINAPI $Reset(LPDIRECT3DDEVICE9 this, PVOID pp)
     rp.BackBufferCount = rp.FullScreen_RefreshRateInHz = 0;
     rp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
-    return g_Reset(this, &rp);
+    return o_Reset(this, &rp);
 }
 
 VT(LPDIRECT3DDEVICE9, Present);
 
-HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, PVOID rgn)
+HRESULT WINAPI h_Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, PVOID rgn)
 {
     static ULONG64 s_last = {};
 
@@ -51,18 +51,18 @@ HRESULT WINAPI $Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, 
     ULONG64 now = {};
     QueryInterruptTimePrecise(&now);
 
-    s_last = (s_last ?: now) + 1E7 / 60;
+    s_last = (s_last ? s_last : now) + 1E7 / 60;
     s_last = s_last < now ? now : s_last;
 
     while (now < s_last)
         QueryInterruptTimePrecise(&now);
 
-    return g_Present(this, NULL, &rc, NULL, NULL);
+    return o_Present(this, NULL, &rc, NULL, NULL);
 }
 
 VT(LPDIRECT3D9, CreateDevice);
 
-HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, PVOID pp, PVOID dev)
+HRESULT WINAPI h_CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, PVOID pp, PVOID dev)
 {
     static SRWLOCK s_lock = {};
 
@@ -75,7 +75,7 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
     SetClassLongW(wnd, GCL_STYLE, CS_VREDRAW | CS_HREDRAW);
     SetClassLongW(wnd, GCL_HBRBACKGROUND, (LONG)GetStockObject(BLACK_BRUSH));
 
-    UINT swp = SWP_DRAWFRAME | SWP_SHOWWINDOW;
+    auto swp = SWP_DRAWFRAME | SWP_SHOWWINDOW;
     swp |= cp.Windowed * (SWP_NOSIZE | SWP_NOMOVE);
     SetWindowPos(wnd, NULL, 0, 0, 0, 0, swp);
 
@@ -89,13 +89,13 @@ HRESULT WINAPI $CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DW
     cp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
     flags |= D3DCREATE_MULTITHREADED | D3DCREATE_NOWINDOWCHANGES;
-    HRESULT hr = g_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
+    HRESULT hr = o_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
 
     if (SUCCEEDED(hr))
     {
         AcquireSRWLockExclusive(&s_lock);
-        JUMP(*(LPDIRECT3DDEVICE9 *)dev, Reset);
-        JUMP(*(LPDIRECT3DDEVICE9 *)dev, Present);
+        o_Reset ? 0 : JUMP(*(LPDIRECT3DDEVICE9 *)dev, Reset);
+        o_Present ? 0 : JUMP(*(LPDIRECT3DDEVICE9 *)dev, Present);
         ReleaseSRWLockExclusive(&s_lock);
     }
     return hr;
