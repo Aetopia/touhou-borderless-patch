@@ -93,12 +93,13 @@ HRESULT WINAPI h_CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, D
     flags |= D3DCREATE_MULTITHREADED | D3DCREATE_NOWINDOWCHANGES;
     auto hr = o_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
 
-    if (SUCCEEDED(hr))
+    AcquireSRWLockExclusive(&s_lock);
+    if (!o_Reset && !o_Present && SUCCEEDED(hr))
     {
-        AcquireSRWLockExclusive(&s_lock);
-        o_Reset ? 0 : JUMP(*(LPDIRECT3DDEVICE9 *)dev, Reset);
-        o_Present ? 0 : JUMP(*(LPDIRECT3DDEVICE9 *)dev, Present);
-        ReleaseSRWLockExclusive(&s_lock);
+        JUMP(*(LPDIRECT3DDEVICE9 *)dev, Reset);
+        JUMP(*(LPDIRECT3DDEVICE9 *)dev, Present);
     }
+    ReleaseSRWLockExclusive(&s_lock);
+
     return hr;
 }

@@ -8,10 +8,10 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
     switch (msg)
     {
     case WM_SIZE:
-    case WM_ACTIVATEAPP: {
+    case WM_ACTIVATEAPP:
         return 0;
-    }
-    case WM_SYSCOMMAND: {
+
+    case WM_SYSCOMMAND:
         switch (GET_SC_WPARAM(wpm))
         {
         case SC_KEYMENU:
@@ -19,43 +19,42 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
             return 0;
         }
         break;
-    }
+
     case WM_PAINT:
-    case WM_ERASEBKGND: {
+    case WM_ERASEBKGND:
         return DefWindowProcW(wnd, msg, wpm, lpm);
-    }
+
     case WM_DISPLAYCHANGE:
-    case WM_WINDOWPOSCHANGED: {
+    case WM_WINDOWPOSCHANGED:
         SetWindowPos(wnd, HWND_NOTOPMOST, 0, 0, 0, 0, data * SWP_NOSIZE | SWP_NOMOVE);
         return 0;
-    }
-    case WM_NCACTIVATE: {
+
+    case WM_NCACTIVATE:
         wpm = wnd == GetForegroundWindow(), lpm = 0;
         DefSubclassProc(wnd, WM_ACTIVATEAPP, wpm, lpm);
         break;
-    }
-    case WM_SETCURSOR: {
+
+    case WM_SETCURSOR:
         if (data || wnd != GetForegroundWindow())
             return DefWindowProcW(wnd, msg, wpm, lpm);
         return SetCursor(NULL), TRUE;
-    }
-    case WM_STYLECHANGING: {
+
+    case WM_STYLECHANGING:
         auto ws = (LPSTYLESTRUCT)lpm;
         switch (wpm)
         {
-        case GWL_EXSTYLE: {
+        case GWL_EXSTYLE:
             ws->styleNew = WS_EX_APPWINDOW;
             break;
-        }
-        case GWL_STYLE: {
+
+        case GWL_STYLE:
             ws->styleNew = ws->styleNew & WS_VISIBLE;
             ws->styleNew |= data ? WS_TILEDWINDOW : WS_POPUP;
             break;
         }
-        }
         return 0;
-    }
-    case WM_WINDOWPOSCHANGING: {
+
+    case WM_WINDOWPOSCHANGING:
         if (!data)
         {
             RECT rc = {};
@@ -93,7 +92,6 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
             wp->cy = mi.rcMonitor.bottom - wp->y;
         }
         return 0;
-    }
     }
     return DefSubclassProc(wnd, msg, wpm, lpm);
 }
