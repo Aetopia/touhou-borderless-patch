@@ -3,8 +3,8 @@
 #include <windows.h>
 #include <d3d9.h>
 
-#include "api.c"
-#include "wnd.c"
+#include "detour.c"
+#include "window.c"
 
 VT(LPDIRECT3DDEVICE9, Reset);
 

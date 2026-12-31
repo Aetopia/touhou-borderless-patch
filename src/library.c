@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <dinput.h>
 
-#include "gfx.c"
+#include "directx.c"
 
 PVOID WINAPI h_SetCursor(PVOID pv)
 {
@@ -50,11 +50,11 @@ BOOL WINAPI DllMain(PVOID mod, DWORD rsn, PVOID pv)
 {
     switch (rsn)
     {
-    case DLL_THREAD_ATTACH: {
+    case DLL_THREAD_ATTACH:
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         break;
-    }
-    case DLL_PROCESS_ATTACH: {
+    
+    case DLL_PROCESS_ATTACH:
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         STUB(FN(SetCursor), FN(ShowCursor), FN(EnableWindow), FN(EnumDisplaySettingsA), FN(EnumDisplaySettingsW));
 
@@ -70,7 +70,6 @@ BOOL WINAPI DllMain(PVOID mod, DWORD rsn, PVOID pv)
         JUMP(dev, SetCooperativeLevel);
         dev->lpVtbl->Release(dev), di8->lpVtbl->Release(di8);
         break;
-    }
     }
     return TRUE;
 }
