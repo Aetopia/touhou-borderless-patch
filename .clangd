@@ -2,4 +2,4 @@ Diagnostics:
   Suppress: ['dll-attribute-on-redeclaration']
 
 CompileFlags:
-  Add: ['-Wall', '-Werror', '-DWINVER=NTDDI_WIN10', '--target=i686-w64-windows-gnu']
+  Add: ['-Wall', '-Werror', '-std=c23', '-pedantic', '-DWINVER=NTDDI_WIN10', '--target=i686-w64-windows-gnu']
