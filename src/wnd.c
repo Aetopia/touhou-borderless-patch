@@ -41,7 +41,7 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
         return SetCursor(NULL), TRUE;
     }
     case WM_STYLECHANGING: {
-        LPSTYLESTRUCT ws = (LPSTYLESTRUCT)lpm;
+        auto ws = (LPSTYLESTRUCT)lpm;
         switch (wpm)
         {
         case GWL_EXSTYLE: {
@@ -62,9 +62,9 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
             RECT rc = {};
             GetWindowRect(wnd, &rc);
 
-            PWINDOWPOS wp = (PVOID)lpm;
-            INT w = rc.right - rc.left;
-            INT h = rc.bottom - rc.top;
+            auto wp = (PWINDOWPOS)lpm;
+            auto w = rc.right - rc.left;
+            auto h = rc.bottom - rc.top;
 
             if (~wp->flags & SWP_NOSIZE)
             {

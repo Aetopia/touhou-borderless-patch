@@ -44,7 +44,7 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
     return s_fn(mod, ver, iid, obj, ptr);
 }
 
-BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
+BOOL WINAPI DllMain(PVOID mod, DWORD rsn, PVOID pv)
 {
     switch (rsn)
     {
@@ -56,7 +56,7 @@ BOOL WINAPI DllMain(HMODULE mod, DWORD rsn, PVOID pv)
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         STUB(FN(SetCursor), FN(ShowCursor), FN(EnableWindow), FN(EnumDisplaySettingsA), FN(EnumDisplaySettingsW));
 
-        LPDIRECT3D9 dx9 = LOAD(D3D9, Direct3DCreate9)(D3D_SDK_VERSION);
+        auto dx9 = LOAD(D3D9, Direct3DCreate9)(D3D_SDK_VERSION);
         JUMP(dx9, CreateDevice), dx9->lpVtbl->Release(dx9);
 
         LPDIRECTINPUT8W di8 = {};

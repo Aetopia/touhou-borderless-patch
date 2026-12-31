@@ -33,8 +33,8 @@ HRESULT WINAPI h_Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd,
     RECT rc = {};
     GetClientRect(cp.hFocusWindow, &rc);
 
-    INT w = rc.right;
-    INT h = (w * 3) / 4;
+    auto w = rc.right;
+    auto h = (w * 3) / 4;
 
     if (h > rc.bottom)
     {
@@ -89,7 +89,7 @@ HRESULT WINAPI h_CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, D
     cp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
     flags |= D3DCREATE_MULTITHREADED | D3DCREATE_NOWINDOWCHANGES;
-    HRESULT hr = o_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
+    auto hr = o_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
 
     if (SUCCEEDED(hr))
     {
