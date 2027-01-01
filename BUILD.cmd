@@ -11,4 +11,4 @@ gcc.exe -m32 -std=c23 -DINITGUID -DWINVER=NTDDI_WIN10 ^
 -Wall -Werror -pedantic -Wno-dll-attribute-on-redeclaration ^
 
 -s -Oz -nostdlib -mdll -municode -mstackrealign -e "DllMain" ^
-"library.c" "obj\version.o" -lonecore -o "bin\dinput8.dll"
+"library.c" "obj\version.o" -lonecore -lmingw32 -o "bin\dinput8.dll"

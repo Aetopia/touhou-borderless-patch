@@ -24,7 +24,7 @@ VT(LPDIRECT3DDEVICE9, Present);
 
 HRESULT WINAPI h_Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd, PVOID rgn)
 {
-    static ULONG64 s_last = {};
+    static thread_local ULONG64 s_last = {};
 
     D3DDEVICE_CREATION_PARAMETERS cp = {};
     this->lpVtbl->GetCreationParameters(this, &cp);
