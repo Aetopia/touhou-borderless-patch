@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <shlwapi.h>
 
-#define LOAD(dll, ptr) ((typeof(&ptr))Load(L## #dll, #ptr))
+#define LOAD(dll, ptr) ((typeof(&ptr))Jump(Load(L## #dll, #ptr), (PBYTE)h_##ptr))
 
 #define STUB(...) Stub((PVOID[][2]){__VA_ARGS__, {}})
 #define FN(ptr) {(volatile PVOID){(PVOID)ptr}, (PVOID)h_##ptr}

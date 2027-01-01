@@ -39,11 +39,44 @@ HRESULT WINAPI h_SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
     return o_SetCooperativeLevel(this, wnd, flags & ~DISCL_NOWINKEY);
 }
 
+typeof(&Direct3DCreate9) o_Direct3DCreate9 = {};
+
+PVOID WINAPI h_Direct3DCreate9(UINT ver)
+{
+    static SRWLOCK s_lock = {};
+    auto pv = o_Direct3DCreate9(ver);
+
+    AcquireSRWLockExclusive(&s_lock);
+    !pv || o_CreateDevice ? 0 : JUMP(pv, CreateDevice);
+    ReleaseSRWLockExclusive(&s_lock);
+
+    return pv;
+}
+
+typeof(&DirectInput8Create) o_DirectInput8Create = {};
+
+HRESULT WINAPI h_DirectInput8Create(PVOID mod, DWORD ver, REFIID iid, PVOID *obj, PVOID ptr)
+{
+    static SRWLOCK s_lock = {};
+    auto hr = o_DirectInput8Create(mod, ver, iid, obj, ptr);
+
+    AcquireSRWLockExclusive(&s_lock);
+    if (!o_SetCooperativeLevel && SUCCEEDED(hr))
+    {
+        LPDIRECTINPUT8W di8 = *obj;
+        LPDIRECTINPUTDEVICE8W dev = {};
+
+        di8->lpVtbl->CreateDevice(di8, &GUID_SysMouse, &dev, NULL);
+        JUMP(dev, SetCooperativeLevel), dev->lpVtbl->Release(dev);
+    }
+    ReleaseSRWLockExclusive(&s_lock);
+
+    return hr;
+}
+
 __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, REFIID iid, PVOID *obj, LPUNKNOWN ptr)
 {
-    static typeof(&DirectInput8Create) s_fn = {};
-    s_fn ? 0 : (s_fn = LOAD(DINPUT8, DirectInput8Create));
-    return s_fn(mod, ver, iid, obj, ptr);
+    return h_DirectInput8Create(mod, ver, iid, obj, ptr);
 }
 
 BOOL WINAPI DllMain(PVOID mod, DWORD rsn, PVOID pv)
@@ -53,22 +86,11 @@ BOOL WINAPI DllMain(PVOID mod, DWORD rsn, PVOID pv)
     case DLL_THREAD_ATTACH:
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         break;
-    
+
     case DLL_PROCESS_ATTACH:
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         STUB(FN(SetCursor), FN(ShowCursor), FN(EnableWindow), FN(EnumDisplaySettingsA), FN(EnumDisplaySettingsW));
-
-        auto dx9 = LOAD(D3D9, Direct3DCreate9)(D3D_SDK_VERSION);
-        JUMP(dx9, CreateDevice), dx9->lpVtbl->Release(dx9);
-
-        LPDIRECTINPUT8W di8 = {};
-        DirectInput8Create(mod, DIRECTINPUT_VERSION, &IID_IDirectInput8W, (PVOID)&di8, NULL);
-
-        LPDIRECTINPUTDEVICE8W dev = {};
-        di8->lpVtbl->CreateDevice(di8, &GUID_SysMouse, &dev, NULL);
-
-        JUMP(dev, SetCooperativeLevel);
-        dev->lpVtbl->Release(dev), di8->lpVtbl->Release(di8);
+        o_Direct3DCreate9 = LOAD(D3D9, Direct3DCreate9), o_DirectInput8Create = LOAD(DINPUT8, DirectInput8Create);
         break;
     }
     return TRUE;
