@@ -1,14 +1,10 @@
 #pragma once
-
-#include <windows.h>
 #include <shlwapi.h>
-
-#define LOAD(dll, ptr) ((typeof(&ptr))Jump(Load(L## #dll, #ptr), (PBYTE)h_##ptr))
 
 #define STUB(...) Stub((PVOID[][2]){__VA_ARGS__, {}})
 #define FN(ptr) {(volatile PVOID){(PVOID)ptr}, (PVOID)h_##ptr}
-
 #define VT(obj, ptr) typeof(((obj){})->lpVtbl->ptr) o_##ptr = {}
+#define LOAD(dll, ptr) ((typeof(&ptr))Jump(Load(L## #dll, #ptr), (PBYTE)h_##ptr))
 #define JUMP(obj, ptr) (o_##ptr = (typeof((obj)->lpVtbl->ptr))Jump((PBYTE)(obj)->lpVtbl->ptr, (PBYTE)h_##ptr))
 
 PVOID Load(PWSTR dll, PSTR ptr)

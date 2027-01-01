@@ -1,10 +1,7 @@
 #pragma once
-
-#include <windows.h>
 #include <d3d9.h>
-
-#include "detour.c"
 #include "window.c"
+#include "detours.c"
 
 VT(LPDIRECT3DDEVICE9, Reset);
 
