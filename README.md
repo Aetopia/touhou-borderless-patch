@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/9d57d8a5-3f28-4521-9ebc-fdd175e5f498
 
 ## Usage
 > [!IMPORTANT]
-> The patch will promote screen modes as follows:
+> The patch will promote each window mode as follows:
 > |Game|→|Patch|
 > |:-:|:-:|:-:|
 > |Windowed|→|Resizable Window|
@@ -60,5 +60,5 @@ https://github.com/user-attachments/assets/9d57d8a5-3f28-4521-9ebc-fdd175e5f498
 - Place `dinput8.dll` in a game's install folder.
 
 ## Build
-- Install [MinGW](https://www.mingw-w64.org) (x86 + UCRT).
-- Run [`BUILD.cmd`](BUILD.cmd) to build.
+- Install [MinGW](https://www.mingw-w64.org) (x86) on your system.
+- Run [`BUILD.cmd`](BUILD.cmd) to build the project.
