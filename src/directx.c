@@ -53,7 +53,8 @@ HRESULT WINAPI h_Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd,
     ULONG64 now = {};
     QueryInterruptTimePrecise(&now);
 
-    s_last = (s_last ? s_last : now) + 1E7 / 60;
+    constexpr auto time = (INT)1E7 / 60;
+    s_last = (s_last ? s_last : now) + time;
     s_last = s_last < now ? now : s_last;
 
     while (now < s_last)

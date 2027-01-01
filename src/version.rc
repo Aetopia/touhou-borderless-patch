@@ -2,7 +2,7 @@
 
 VS_VERSION_INFO VERSIONINFO
 
-FILEVERSION 8, 4, 4, 2
+FILEVERSION 8, 4, 5, 0
 {
     BLOCK "VarFileInfo"
     {
@@ -13,7 +13,7 @@ FILEVERSION 8, 4, 4, 2
         BLOCK "000004B0"
         {
             VALUE "CompanyName", "Aetopia"
-            VALUE "ProductVersion", "8.4.4.2"
+            VALUE "ProductVersion", "8.4.5.0"
             VALUE "ProductName", "Touhou Borderless Patch"
             VALUE "FileDescription", "Touhou Borderless Patch"
             VALUE "LegalCopyright", "https://github.com/Aetopia"
