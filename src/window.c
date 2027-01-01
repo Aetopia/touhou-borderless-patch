@@ -34,9 +34,12 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
         break;
 
     case WM_SETCURSOR:
-        if (data || wnd != GetForegroundWindow())
-            return DefWindowProcW(wnd, msg, wpm, lpm);
-        return SetCursor(NULL), TRUE;
+        if (!data)
+        {
+            SetCursor(NULL);
+            return TRUE;
+        }
+        return DefWindowProcW(wnd, msg, wpm, lpm);
 
     case WM_STYLECHANGING:
         auto ws = (LPSTYLESTRUCT)lpm;
