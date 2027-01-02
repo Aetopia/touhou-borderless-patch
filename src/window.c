@@ -2,7 +2,7 @@
 #include <windows.h>
 #include <commctrl.h>
 
-LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, DWORD_PTR data)
+LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR, DWORD_PTR ref)
 {
     switch (msg)
     {
@@ -25,7 +25,7 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
 
     case WM_DISPLAYCHANGE:
     case WM_WINDOWPOSCHANGED:
-        SetWindowPos(wnd, HWND_NOTOPMOST, 0, 0, 0, 0, data * SWP_NOSIZE | SWP_NOMOVE);
+        SetWindowPos(wnd, HWND_NOTOPMOST, 0, 0, 0, 0, ref * SWP_NOSIZE | SWP_NOMOVE);
         return 0;
 
     case WM_NCACTIVATE:
@@ -34,7 +34,7 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
         break;
 
     case WM_SETCURSOR:
-        if (!data)
+        if (!ref)
         {
             SetCursor(NULL);
             return TRUE;
@@ -51,13 +51,13 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR id, 
 
         case GWL_STYLE:
             ws->styleNew = ws->styleNew & WS_VISIBLE;
-            ws->styleNew |= data ? WS_TILEDWINDOW : WS_POPUP;
+            ws->styleNew |= ref ? WS_TILEDWINDOW : WS_POPUP;
             break;
         }
         return 0;
 
     case WM_WINDOWPOSCHANGING:
-        if (!data)
+        if (!ref)
         {
             RECT rc = {};
             GetWindowRect(wnd, &rc);

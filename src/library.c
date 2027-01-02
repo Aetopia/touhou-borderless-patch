@@ -1,7 +1,7 @@
 #include <dinput.h>
 #include "graphics.c"
 
-PVOID WINAPI h_SetCursor(PVOID pv)
+PVOID WINAPI h_SetCursor(PVOID)
 {
     return NULL;
 }
@@ -11,19 +11,19 @@ INT WINAPI h_ShowCursor(BOOL flag)
     return flag ? 1 : -1;
 }
 
-BOOL WINAPI h_EnableWindow(HWND wnd, BOOL flag)
+BOOL WINAPI h_EnableWindow(HWND, BOOL)
 {
     return TRUE;
 }
 
-BOOL WINAPI h_EnumDisplaySettingsA(PVOID pv, DWORD idx, PDEVMODEA dm)
+BOOL WINAPI h_EnumDisplaySettingsA(PVOID, DWORD, PDEVMODEA dm)
 {
     dm->dmPelsWidth = 1280;
     dm->dmPelsHeight = 960;
     return TRUE;
 }
 
-BOOL WINAPI h_EnumDisplaySettingsW(PVOID pv, DWORD idx, PDEVMODEW dm)
+BOOL WINAPI h_EnumDisplaySettingsW(PVOID, DWORD, PDEVMODEW dm)
 {
     dm->dmPelsWidth = 1280;
     dm->dmPelsHeight = 960;
@@ -77,7 +77,7 @@ __declspec(dllexport) HRESULT WINAPI DirectInput8Create(HMODULE mod, DWORD ver, 
     return h_DirectInput8Create(mod, ver, iid, obj, ptr);
 }
 
-BOOL WINAPI DllMain(PVOID mod, DWORD rsn, PVOID pv)
+BOOL WINAPI DllMain(PVOID, DWORD rsn, PVOID)
 {
     switch (rsn)
     {
