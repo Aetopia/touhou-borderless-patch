@@ -1,13 +1,17 @@
 #pragma once
 #include <shlwapi.h>
 
+#define SLOT(obj, ptr) (obj)->lpVtbl->ptr
+#define TYPE(obj, ptr) typeof(SLOT(obj, ptr))
+#define JUMP(src, dst) Jump((PBYTE)src, (PBYTE)dst)
+
 #define HK(ptr) {(volatile PVOID){(PVOID)ptr}, (PVOID)h_##ptr}
 #define HOOK(...) Hook((PVOID[][2]){__VA_ARGS__, {}})
 
-#define VT(obj, ptr) typeof(((obj){})->lpVtbl->ptr) o_##ptr = {}
-#define VTBL(obj, ptr) (o_##ptr = (typeof((obj)->lpVtbl->ptr))Jump((PBYTE)(obj)->lpVtbl->ptr, (PBYTE)h_##ptr))
+#define VT(obj, ptr) TYPE((obj){}, ptr) o_##ptr = {}
+#define VTBL(obj, ptr) (o_##ptr = (TYPE(obj, ptr))JUMP(SLOT(obj, ptr), h_##ptr))
 
-#define LOAD(obj, ptr) ((typeof(&ptr))Jump(Load(L## #obj, #ptr), (PBYTE)h_##ptr))
+#define LOAD(obj, ptr) ((typeof(&ptr))JUMP(Load(L## #obj, #ptr), h_##ptr))
 #define INIT(obj, ptr) InitOnceExecuteOnce(&s_once, (PINIT_ONCE_FN)i_##ptr, obj, NULL)
 
 PVOID Load(PWSTR obj, PSTR ptr)
