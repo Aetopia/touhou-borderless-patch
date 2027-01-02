@@ -41,7 +41,7 @@ typeof(&Direct3DCreate9) o_Direct3DCreate9 = {};
 
 BOOL WINAPI i_Direct3DCreate9(PVOID, LPDIRECT3D9 obj, PVOID)
 {
-    return JUMP(obj, CreateDevice), TRUE;
+    return VTBL(obj, CreateDevice), TRUE;
 }
 
 PVOID WINAPI h_Direct3DCreate9(UINT ver)
@@ -61,7 +61,7 @@ BOOL WINAPI i_DirectInput8Create(PVOID, LPDIRECTINPUT8W obj, PVOID)
     LPDIRECTINPUTDEVICE8W ptr = {};
 
     obj->lpVtbl->CreateDevice(obj, &GUID_SysMouse, &ptr, NULL);
-    JUMP(ptr, SetCooperativeLevel), ptr->lpVtbl->Release(ptr);
+    VTBL(ptr, SetCooperativeLevel), ptr->lpVtbl->Release(ptr);
 
     return TRUE;
 }
@@ -91,7 +91,7 @@ BOOL WINAPI DllMain(PVOID, DWORD rsn, PVOID)
 
     case DLL_PROCESS_ATTACH:
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-        STUB(FN(SetCursor), FN(ShowCursor), FN(EnableWindow), FN(EnumDisplaySettingsA), FN(EnumDisplaySettingsW));
+        HOOK(HK(SetCursor), HK(ShowCursor), HK(EnableWindow), HK(EnumDisplaySettingsA), HK(EnumDisplaySettingsW));
         o_Direct3DCreate9 = LOAD(D3D9, Direct3DCreate9), o_DirectInput8Create = LOAD(DINPUT8, DirectInput8Create);
         break;
     }

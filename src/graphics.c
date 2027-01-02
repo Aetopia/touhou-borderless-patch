@@ -64,7 +64,7 @@ VT(LPDIRECT3D9, CreateDevice);
 
 BOOL WINAPI i_CreateDevice(PVOID, LPDIRECT3DDEVICE9 obj, PVOID)
 {
-    return JUMP(obj, Reset), JUMP(obj, Present), TRUE;
+    return VTBL(obj, Reset), VTBL(obj, Present), TRUE;
 }
 
 HRESULT WINAPI h_CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, PVOID pp, PVOID *obj)
