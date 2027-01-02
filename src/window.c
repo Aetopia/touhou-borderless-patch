@@ -23,6 +23,9 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR, DWO
     case WM_ERASEBKGND:
         return DefWindowProcW(wnd, msg, wpm, lpm);
 
+    case WM_SETCURSOR:
+        return ref ? DefWindowProcW(wnd, msg, wpm, lpm) : (SetCursor(NULL), TRUE);
+
     case WM_DISPLAYCHANGE:
     case WM_WINDOWPOSCHANGED:
         SetWindowPos(wnd, HWND_NOTOPMOST, 0, 0, 0, 0, ref * SWP_NOSIZE | SWP_NOMOVE);
@@ -32,14 +35,6 @@ LRESULT WINAPI WndProc(HWND wnd, UINT msg, WPARAM wpm, LPARAM lpm, UINT_PTR, DWO
         wpm = wnd == GetForegroundWindow(), lpm = 0;
         DefSubclassProc(wnd, WM_ACTIVATEAPP, wpm, lpm);
         break;
-
-    case WM_SETCURSOR:
-        if (!ref)
-        {
-            SetCursor(NULL);
-            return TRUE;
-        }
-        return DefWindowProcW(wnd, msg, wpm, lpm);
 
     case WM_STYLECHANGING:
         auto ws = (LPSTYLESTRUCT)lpm;

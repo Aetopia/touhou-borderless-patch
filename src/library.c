@@ -39,35 +39,39 @@ HRESULT WINAPI h_SetCooperativeLevel(PVOID this, HWND wnd, DWORD flags)
 
 typeof(&Direct3DCreate9) o_Direct3DCreate9 = {};
 
+BOOL WINAPI i_Direct3DCreate9(PVOID, LPDIRECT3D9 obj, PVOID)
+{
+    return JUMP(obj, CreateDevice), TRUE;
+}
+
 PVOID WINAPI h_Direct3DCreate9(UINT ver)
 {
-    static SRWLOCK s_lock = {};
-    auto pv = o_Direct3DCreate9(ver);
+    auto obj = o_Direct3DCreate9(ver);
 
-    AcquireSRWLockExclusive(&s_lock);
-    !pv || o_CreateDevice ? 0 : JUMP(pv, CreateDevice);
-    ReleaseSRWLockExclusive(&s_lock);
+    static INIT_ONCE s_once = {};
+    obj ? INIT(obj, Direct3DCreate9) : 0;
 
-    return pv;
+    return obj;
 }
 
 typeof(&DirectInput8Create) o_DirectInput8Create = {};
 
+BOOL WINAPI i_DirectInput8Create(PVOID, LPDIRECTINPUT8W obj, PVOID)
+{
+    LPDIRECTINPUTDEVICE8W ptr = {};
+
+    obj->lpVtbl->CreateDevice(obj, &GUID_SysMouse, &ptr, NULL);
+    JUMP(ptr, SetCooperativeLevel), ptr->lpVtbl->Release(ptr);
+
+    return TRUE;
+}
+
 HRESULT WINAPI h_DirectInput8Create(PVOID mod, DWORD ver, REFIID iid, PVOID *obj, PVOID ptr)
 {
-    static SRWLOCK s_lock = {};
     auto hr = o_DirectInput8Create(mod, ver, iid, obj, ptr);
 
-    AcquireSRWLockExclusive(&s_lock);
-    if (!o_SetCooperativeLevel && SUCCEEDED(hr))
-    {
-        LPDIRECTINPUT8W di8 = *obj;
-        LPDIRECTINPUTDEVICE8W dev = {};
-
-        di8->lpVtbl->CreateDevice(di8, &GUID_SysMouse, &dev, NULL);
-        JUMP(dev, SetCooperativeLevel), dev->lpVtbl->Release(dev);
-    }
-    ReleaseSRWLockExclusive(&s_lock);
+    static INIT_ONCE s_once = {};
+    SUCCEEDED(hr) ? INIT(*obj, DirectInput8Create) : 0;
 
     return hr;
 }

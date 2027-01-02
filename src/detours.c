@@ -1,18 +1,21 @@
 #pragma once
 #include <shlwapi.h>
 
-#define STUB(...) Stub((PVOID[][2]){__VA_ARGS__, {}})
 #define FN(ptr) {(volatile PVOID){(PVOID)ptr}, (PVOID)h_##ptr}
 #define VT(obj, ptr) typeof(((obj){})->lpVtbl->ptr) o_##ptr = {}
-#define LOAD(dll, ptr) ((typeof(&ptr))Jump(Load(L## #dll, #ptr), (PBYTE)h_##ptr))
+
+#define STUB(...) Stub((PVOID[][2]){__VA_ARGS__, {}})
 #define JUMP(obj, ptr) (o_##ptr = (typeof((obj)->lpVtbl->ptr))Jump((PBYTE)(obj)->lpVtbl->ptr, (PBYTE)h_##ptr))
 
-PVOID Load(PWSTR dll, PSTR ptr)
+#define LOAD(obj, ptr) ((typeof(&ptr))Jump(Load(L## #obj, #ptr), (PBYTE)h_##ptr))
+#define INIT(obj, ptr) InitOnceExecuteOnce(&s_once, (PINIT_ONCE_FN)i_##ptr, obj, NULL)
+
+PVOID Load(PWSTR obj, PSTR ptr)
 {
     WCHAR lib[MAX_PATH] = {};
 
     GetSystemDirectoryW(lib, MAX_PATH);
-    PathCombineW(lib, lib, dll);
+    PathCombineW(lib, lib, obj);
 
     auto mod = GetModuleHandleW(lib);
     mod ? 0 : (mod = LoadLibraryW(lib));
@@ -45,11 +48,13 @@ VOID Stub(PVOID ptr[][2])
 
 PVOID Jump(PBYTE src, PBYTE dst)
 {
-    struct __attribute((packed))
+#pragma pack(push, 1)
+    struct
     {
         BYTE jmp;
         INT_PTR ptr;
     } jmp = {0xE9};
+#pragma pack(pop)
 
     PBYTE ptr = VirtualAlloc(NULL, sizeof jmp * 2, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
     jmp.ptr = (src + sizeof jmp) - (ptr + sizeof jmp * 2);
