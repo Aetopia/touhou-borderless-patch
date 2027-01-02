@@ -23,12 +23,12 @@ PVOID Load(PWSTR dll, PSTR ptr)
 VOID Stub(PVOID ptr[][2])
 {
     auto mod = (PBYTE)GetModuleHandleW(NULL);
-    auto new = (PIMAGE_NT_HEADERS)(mod + ((PIMAGE_DOS_HEADER)mod)->e_lfanew);
-    auto dir = new->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    auto hdr = (PIMAGE_NT_HEADERS)(mod + ((PIMAGE_DOS_HEADER)mod)->e_lfanew);
+    auto dir = hdr->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
 
     for (auto imp = (PIMAGE_IMPORT_DESCRIPTOR)(mod + dir.VirtualAddress); imp->Name; imp++)
         for (auto iat = (PIMAGE_THUNK_DATA)(mod + imp->FirstThunk); iat->u1.Ordinal; iat++)
-            for (PVOID(*pv)[2] = ptr; (*pv)[0]; pv++)
+            for (auto pv = ptr; (*pv)[0]; pv++)
             {
                 auto fn = (PVOID *)&iat->u1.Function;
                 if (*fn != (*pv)[0])

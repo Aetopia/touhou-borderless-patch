@@ -8,7 +8,7 @@ VT(LPDIRECT3DDEVICE9, Reset);
 HRESULT WINAPI h_Reset(LPDIRECT3DDEVICE9 this, PVOID pp)
 {
     D3DDEVICE_CREATION_PARAMETERS cp = {};
-    D3DPRESENT_PARAMETERS rp = *(typeof(&rp))pp;
+    auto rp = *(D3DPRESENT_PARAMETERS *)pp;
 
     this->lpVtbl->GetCreationParameters(this, &cp);
     SetWindowSubclass(cp.hFocusWindow, WndProc, 0, rp.Windowed);
@@ -62,11 +62,11 @@ HRESULT WINAPI h_Present(LPDIRECT3DDEVICE9 this, PRECT src, PRECT dst, HWND wnd,
 
 VT(LPDIRECT3D9, CreateDevice);
 
-HRESULT WINAPI h_CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, PVOID pp, PVOID dev)
+HRESULT WINAPI h_CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, DWORD flags, PVOID pp, PVOID obj)
 {
     static SRWLOCK s_lock = {};
 
-    D3DPRESENT_PARAMETERS cp = *(typeof(&cp))pp;
+    auto cp = *(D3DPRESENT_PARAMETERS *)pp;
     SetWindowSubclass(wnd, WndProc, 0, cp.Windowed);
 
     SetWindowLongW(wnd, GWL_EXSTYLE, WS_EX_APPWINDOW);
@@ -89,13 +89,13 @@ HRESULT WINAPI h_CreateDevice(PVOID this, UINT idx, D3DDEVTYPE type, HWND wnd, D
     cp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 
     flags |= D3DCREATE_MULTITHREADED | D3DCREATE_NOWINDOWCHANGES;
-    auto hr = o_CreateDevice(this, idx, type, wnd, flags, &cp, dev);
+    auto hr = o_CreateDevice(this, idx, type, wnd, flags, &cp, obj);
 
     AcquireSRWLockExclusive(&s_lock);
     if (!o_Reset && !o_Present && SUCCEEDED(hr))
     {
-        JUMP(*(LPDIRECT3DDEVICE9 *)dev, Reset);
-        JUMP(*(LPDIRECT3DDEVICE9 *)dev, Present);
+        auto dev = *(LPDIRECT3DDEVICE9 *)obj;
+        JUMP(dev, Reset), JUMP(dev, Present);
     }
     ReleaseSRWLockExclusive(&s_lock);
 
